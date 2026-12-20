@@ -1,0 +1,65 @@
+/*
+ * ORBS Website Dock Station — theme.
+ *
+ * Pro Prime Series AI LLC brand system (brand board, December 2026):
+ *   Quantum Blue   #0057FF   primary accent
+ *   Electric Cyan  #00E5FF   highlight and glow
+ *   Platinum Silver #C0C6D4  secondary text, metal
+ *   Obsidian Black #060810   background
+ *   Arctic White   #F5F8FA   primary text
+ *   Prime Gold     #D4AF37   executive / Premium marks only
+ * Typography: Montserrat (headlines, bold), Inter (body), JetBrains Mono (technical values).
+ *
+ * Green and red are kept only as status signals (healthy / not healthy); they are not brand colors.
+ * Every color in the application comes from this file.
+ */
+:root {
+  /* Surfaces: Obsidian Black with deep blue-black layers */
+  --color-bg: #060810;
+  --color-surface: #0b0f1a;
+  --color-surface-raised: #111827;
+  --color-border: #1c2a44;
+  --color-border-subtle: #131c2e;
+
+  /* Text: Arctic White and Platinum Silver */
+  --color-text: #f5f8fa;
+  --color-text-secondary: #c0c6d4;
+  --color-text-muted: #8a93a6;
+  --color-on-accent: #f5f8fa;
+
+  /* Accent: Quantum Blue, with Electric Cyan as its light partner */
+  --color-accent: #0057ff;
+  --color-accent-light: #00e5ff;
+  --color-accent-dark: #0046cc;
+
+  /* Prime Gold: Premium and executive marks */
+  --color-gold: #d4af37;
+
+  /* Status signals */
+  --color-success: #22c55e;
+  --color-success-dark: #16a34a;
+  --color-warning: #f5a524;
+  --color-caution: #e3c445;
+  --color-danger: #ef4444;
+  --color-danger-dark: #dc2626;
+  --color-info: #00e5ff;
+
+  /* Docking Bay: obsidian with a Quantum Blue horizon glow, like the brand hero */
+  --color-bay-bg: radial-gradient(ellipse at 50% 120%, rgba(0, 87, 255, 0.32) 0%, rgba(0, 229, 255, 0.08) 38%, #060810 72%);
+  --color-bay-border: #1f4fd1;
+  --color-seat-empty: #00b8d9;
+
+  /* Sidebar */
+  --color-sidebar-bg: linear-gradient(180deg, #0b0f1a 0%, #060810 100%);
+
+  /* Shape and type */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --glow-accent: 0 0 18px rgba(0, 87, 255, 0.45);
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Montserrat', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}

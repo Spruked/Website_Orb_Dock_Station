@@ -1,0 +1,193 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { auth, connection, POPS_SERVER, projects as projectApi, subscribeServiceStatus, onSignedOut } from './services/api';
+import Layout from './components/Layout';
+import PendingPage from './components/PendingPage';
+import DockingBay from './panels/DockingBay';
+import SeoSearchIntelligence from './panels/SeoSearchIntelligence';
+import Diagnostics from './panels/Diagnostics';
+import brandLogo from './assets/pro-prime-series-logo.png';
+
+// Specified scope for pages not built yet — Master Specification Rev 1.1, section 4.
+const PENDING = {
+  overview: {
+    title: 'Overview',
+    purpose: 'Is my ORB working? Does it understand my website? Is it helping visitors? Is it producing measurable business value?',
+    scope: ['Operational status', 'Last crawl and weave', 'Open issues', 'Knowledge freshness', 'Traffic, engagement and conversion summary'],
+  },
+  learning: {
+    title: 'Learning & Development',
+    purpose: 'What the Website ORB knows about the business, and what it is still learning.',
+    scope: ['Established and developing business knowledge', 'Established and developing ORB capabilities', 'Business and website evidence', 'Conflicting business information', 'Knowledge gaps and observations', 'Site World retrievals', 'Website intelligence events', 'Owner-supplied business knowledge (seed files)', 'Governed promotion and A.I.M.S. retention', 'Visitor statements are never verified business facts'],
+  },
+  speech: {
+    title: 'Speech & Listening',
+    purpose: 'Operational voice settings. Commercial voice changes go through the ORBS Marketplace.',
+    scope: ['Voice Studio connectivity', 'Speech recognition (STT) configuration and diagnostics', 'Speech synthesis (TTS) configuration and diagnostics', 'Installed voice identity', 'Visitor microphone consent', 'Temporary speech bubble (FR-09; no visitor transcript)', 'Measured voice latency', 'Audio failures', 'Voice preview'],
+  },
+  intelligence: {
+    title: 'Intelligence & Models',
+    purpose: 'The configured reasoning provider beside what the runtime actually measured.',
+    scope: ['Configured provider and model', 'Measured connection', 'Inference latency', 'Throughput', 'Errors', 'Fallback activity', 'Last successful measurement'],
+  },
+  tools: {
+    title: 'Tools & Permissions',
+    purpose: 'What the Website ORB can do, and under what authority. A switch never grants execution authority.',
+    scope: ['Website knowledge', 'DOM observation and route recovery', 'LiDAR positioning', 'Verified Point/Ping', 'Voice and human escalation', 'Commerce lookup', 'MORB research', 'Analytics', 'Integrations', 'Marketplace entitlements', 'Implemented / available / configured / enabled / unavailable / awaiting approval'],
+  },
+  visitors: {
+    title: 'Visitor Interactions',
+    purpose: 'Understand visitor needs, interaction quality and unresolved business opportunities.',
+    scope: ['Consent-governed sessions', 'Owner-side transcripts where permitted', 'Questions and responses', 'Pages visited', 'Point/Ping outcomes', 'Unresolved needs', 'Human escalations', 'Conversion events'],
+  },
+  statistics: {
+    title: 'Statistics & Conversions',
+    purpose: 'The measurable commercial value of the installed ORB. Dashboards show "Not measured" until real telemetry exists.',
+    scope: ['Visitors, sessions, page views, sources', 'ORB-assisted sessions and engagement', 'Guidance success', 'Carts, orders, revenue', 'Leads and bookings', 'Returning visitors', 'Reliability', 'Assisted vs unassisted comparison (correlation is not causal lift)'],
+  },
+  marketplace: {
+    title: 'ORBS Marketplace',
+    purpose: 'The official channel for skins, motion packages and voice identities.',
+    scope: ['Account sign-in', 'My collection', 'Private Studio access', 'Live preview on this ORB', 'Entitlement checks', 'Validated install and rollback'],
+  },
+};
+
+function Login({ onSignedIn }) {
+  const [server, setServer] = useState(connection.server());
+  const [assets, setAssets] = useState(connection.assets());
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true); setError('');
+    connection.setServer(server);
+    connection.setAssets(assets);
+    try {
+      const customer = await auth.login(email.trim(), password);
+      setPassword('');
+      onSignedIn(customer);
+    } catch (reason) {
+      setError(reason?.message || 'Sign-in failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-bg)' }}>
+    <form className="card" style={{ width: 400 }} onSubmit={submit}>
+      <div style={{ textAlign: 'center', marginBottom: 20 }}>
+        <img src={brandLogo} alt="Pro Prime Series AI" width={120} height={120} style={{ borderRadius: 16 }} />
+        <div style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.14em', fontSize: 12, color: 'var(--color-accent-light)', marginTop: 8 }}>PRO PRIME SERIES AI LLC</div>
+        <h2 style={{ fontSize: 22, marginTop: 10 }}>ORBS Website Dock Station</h2>
+        <p className="text-secondary" style={{ fontSize: 13 }}>Website owner sign-in</p>
+      </div>
+      <div className="flex flex-col gap-3">
+        <label className="text-xs text-muted" htmlFor="login-email">Email</label>
+        <input id="login-email" className="input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label className="text-xs text-muted" htmlFor="login-password">Password</label>
+        <input id="login-password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <details>
+          <summary className="text-xs text-muted" style={{ cursor: 'pointer' }}>Server settings</summary>
+          <label className="text-xs text-muted" htmlFor="login-server" style={{ display: 'block', marginTop: 8 }}>API address</label>
+          <input id="login-server" className="input" value={server} onChange={(e) => setServer(e.target.value)} />
+          <label className="text-xs text-muted" htmlFor="login-assets" style={{ display: 'block', marginTop: 8 }}>Asset address (ORB skins)</label>
+          <input id="login-assets" className="input" value={assets} onChange={(e) => setAssets(e.target.value)} />
+          <button type="button" className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => {
+            setServer(POPS_SERVER);
+            setAssets(POPS_SERVER);
+            setError('');
+          }}>Use POPS Proof</button>
+        </details>
+        {error && <p role="alert" className="text-danger text-sm">{error}</p>}
+        <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      </div>
+    </form>
+  </div>;
+}
+
+function ProjectPicker({ list, onPick }) {
+  return <div className="p-6">
+    <h1 style={{ fontSize: 24, marginBottom: 8 }}>Select a website</h1>
+    <p className="text-secondary" style={{ marginBottom: 16 }}>This account owns more than one website. Choose the one whose ORB this station manages.</p>
+    {list.map((item) => <button key={item.id} type="button" className="card" style={{ display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer', color: 'var(--color-text)' }} onClick={() => onPick(item.id)}>
+      <strong>{item.name}</strong>
+      <div className="text-secondary text-sm">{item.domain}</div>
+    </button>)}
+  </div>;
+}
+
+export default function App() {
+  const [signedIn, setSignedIn] = useState(Boolean(connection.token()));
+  const [service, setService] = useState({ status: 'offline', detail: '' });
+  const [activePanel, setActivePanel] = useState('docking');
+  const [projectList, setProjectList] = useState(null);
+  const [projectId, setProjectId] = useState(connection.projectId());
+  const [projectError, setProjectError] = useState('');
+
+  useEffect(() => subscribeServiceStatus(setService), []);
+  useEffect(() => onSignedOut(() => { setSignedIn(false); setProjectList(null); }), []);
+
+  const loadProjects = useCallback(async () => {
+    try {
+      const list = await projectApi.list();
+      setProjectList(Array.isArray(list) ? list : []);
+      setProjectError('');
+      if (Array.isArray(list)) {
+        const stillOwned = list.some((item) => item.id === connection.projectId());
+        if (!stillOwned) {
+          const only = list.length === 1 ? list[0].id : '';
+          connection.setProjectId(only);
+          setProjectId(only);
+        }
+      }
+    } catch (reason) {
+      setProjectError(reason?.message || 'Websites could not be loaded.');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!signedIn || projectList !== null) return undefined;
+    void loadProjects();
+    // The station can open before Orb Weaver is up; keep trying until the list arrives.
+    const timer = window.setInterval(loadProjects, 5000);
+    return () => window.clearInterval(timer);
+  }, [signedIn, loadProjects, projectList]);
+
+  async function signOut() {
+    try { await auth.logout(); } catch { /* the local session is cleared either way */ }
+    connection.setProjectId('');
+    setProjectId(''); setProjectList(null); setSignedIn(false);
+  }
+
+  if (!signedIn) return <Login onSignedIn={() => setSignedIn(true)} />;
+
+  const project = projectList?.find((item) => item.id === projectId) || null;
+  let content;
+  if (!projectList) {
+    content = <div className="p-6">
+      <h1 style={{ fontSize: 24, marginBottom: 8 }}>Connecting</h1>
+      <p className={projectError ? 'text-warning' : 'text-secondary'}>{projectError || 'Loading your websites from Orb Weaver…'}</p>
+    </div>;
+  } else if (projectList.length === 0) {
+    content = <div className="p-6">
+      <h1 style={{ fontSize: 24, marginBottom: 8 }}>No website on this account</h1>
+      <p className="text-secondary">Orb Weaver has no website project for this owner account.</p>
+    </div>;
+  } else if (!project) {
+    content = <ProjectPicker list={projectList} onPick={(id) => { connection.setProjectId(id); setProjectId(id); }} />;
+  } else if (activePanel === 'docking') {
+    content = <DockingBay project={project} />;
+  } else if (activePanel === 'seo') {
+    content = <SeoSearchIntelligence project={project} />;
+  } else if (activePanel === 'diagnostics') {
+    content = <Diagnostics project={project} />;
+  } else {
+    content = <PendingPage {...PENDING[activePanel]} />;
+  }
+
+  return <Layout activePanel={activePanel} onNavigate={setActivePanel} service={service} project={project} onSignOut={signOut}>
+    {content}
+  </Layout>;
+}

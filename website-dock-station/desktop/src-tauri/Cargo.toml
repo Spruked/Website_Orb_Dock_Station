@@ -1,0 +1,14 @@
+[package]
+name = "orbs-website-dock-station"
+version = "0.3.3"
+edition = "2021"
+description = "ORBS Website Dock Station: owner control center for the Website ORB"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
