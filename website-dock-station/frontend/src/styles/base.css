@@ -421,5 +421,5 @@ h1, h2, h3, .card-title { font-family: var(--font-display); font-weight: 700; le
 h1 { letter-spacing: 0.02em; }
 .mono { font-family: var(--font-mono); }
 .btn-primary { box-shadow: var(--glow-accent); }
-.badge-premium { color: var(--color-gold); border: 1px solid var(--color-gold); background: transparent; }
+.badge-platinum { color: var(--color-gold); border: 1px solid var(--color-gold); background: transparent; }
 .docking-bay { box-shadow: inset 0 -30px 60px -40px var(--color-accent-light); }

@@ -45,7 +45,7 @@ export default function Layout({ children, activePanel, onNavigate, service, pro
           </div>
           <div className="flex items-center justify-between gap-2" style={{ marginTop: 10 }}>
             <span style={{ fontFamily: 'var(--font-display)', fontSize: 10, letterSpacing: '0.1em', whiteSpace: 'nowrap', color: 'var(--color-accent-light)' }}>PRO PRIME SERIES AI LLC</span>
-            <span className="badge badge-premium">{TIER_LABEL}</span>
+            <span className="badge badge-platinum">{TIER_LABEL}</span>
           </div>
         </div>
 

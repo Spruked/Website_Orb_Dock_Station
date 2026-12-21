@@ -7,7 +7,7 @@
  *   Platinum Silver #C0C6D4  secondary text, metal
  *   Obsidian Black #060810   background
  *   Arctic White   #F5F8FA   primary text
- *   Prime Gold     #D4AF37   executive / Premium marks only
+ *   Prime Gold     #D4AF37   executive / Platinum marks only
  * Typography: Montserrat (headlines, bold), Inter (body), JetBrains Mono (technical values).
  *
  * Green and red are kept only as status signals (healthy / not healthy); they are not brand colors.
@@ -32,7 +32,7 @@
   --color-accent-light: #00e5ff;
   --color-accent-dark: #0046cc;
 
-  /* Prime Gold: Premium and executive marks */
+  /* Prime Gold: Platinum and executive marks */
   --color-gold: #d4af37;
 
   /* Status signals */
