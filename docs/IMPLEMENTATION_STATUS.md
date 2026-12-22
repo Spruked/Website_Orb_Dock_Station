@@ -1,8 +1,8 @@
 # ORBS Website Dock Station: Implementation Status
 
-Updated 22 December 2026. Branch `dock-phase-1-platinum` (this repo), with
-`dock-phase-1-entitlements` in `POPS_website` and `Orb_Weaver`. Nothing is merged to `main`,
-no installer has been built from this work, and no live installation has been changed.
+Updated 22 December 2026. Version 0.4.0 on `main` of this repository. The server-side work is on
+`dock-phase-1-entitlements` in `POPS_website` and `Orb_Weaver` and is not merged. No installer has
+been built from this work, and no live installation has been changed.
 
 **This is a development milestone, not a finished product.** The product is ready for
 acceptance only when every row below is Implemented and Verified.
@@ -18,7 +18,7 @@ Status words: **Implemented and verified** (built, and tested against a real hos
 | 0.3.3 client (GitHub `main`) | Baseline of this branch | |
 | 0.3.4 conversation review | **Blocked** | Exists only on Bryan's machine (`/home/Spruked/projects/orbs-website-dock-station`). Must be pushed before it can be merged. Nothing on this branch removes it; the merge adds it alongside the entitlement work. |
 | Premium renamed Platinum | Implemented | `premium` still accepted. |
-| July 2.0.0 `orb-dock-station` | Not part of the baseline | Simulated diagnostics; to be archived. |
+| July 2.0.0 `orb-dock-station` | Retired | Removed from `main`; preserved unchanged at tag `archive/orb-dock-station-2.0.0`. Simulated diagnostics. |
 
 ## 2. Customer-agnostic routing and pairing
 
@@ -54,7 +54,8 @@ Status words: **Implemented and verified** (built, and tested against a real hos
 | Non-disruptive rollout | Implemented and verified | Until the verification key is installed, POPS is `unprovisioned`: everything it did before licensing keeps working. |
 | License changes take effect without a restart | Implemented | Unit-tested. |
 | Dock reads the manifest; Available / Pending / Restricted page states | Implemented and verified | Basic, Enhanced, unlicensed and unprovisioned all run against the real POPS host. |
-| Spruked enforcement | **Blocked** | Spruked's `/api/dock` code is not on GitHub (still the Oct 28 commit). |
+| Spruked connection | **Blocked** | Spruked's host must add `GET /api/dock/contract` and report `deployable` in presence before the Dock can connect and redeploy. Its `/api/dock` code is not on GitHub. |
+| Spruked enforcement | **Blocked** | Same. |
 | Extension licenses (`orbs-extension-license/1`) | Not started | |
 
 ## 5. Dock and deploy lifecycle

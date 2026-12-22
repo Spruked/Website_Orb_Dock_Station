@@ -1,5 +1,12 @@
-# Website ORB Dock Station
+# Website ORBS Dock Station
 
-The [current Windows Dock Station source](website-dock-station/README.md) connects to the POPS Proof owner API by default. Its README covers the browser preview, desktop build, and production connections.
+The authoritative source for the ORBS Website Dock Station: [`website-dock-station/`](website-dock-station/README.md).
 
-The [earlier Dock Station project](orb-dock-station/README.md) includes its own backend and frontend.
+- What it is, how it connects and how to run it: [`website-dock-station/README.md`](website-dock-station/README.md)
+- Packaging one installation for one website: [`website-dock-station/packaging/README.md`](website-dock-station/packaging/README.md)
+- Editions: [`docs/Website_Dock_Station_Tier_Specification_Rev0.1.md`](docs/Website_Dock_Station_Tier_Specification_Rev0.1.md)
+- What is built, verified, blocked and not started: [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md)
+
+The July 2.0.0 `orb-dock-station` (FastAPI, React, Electron) is retired: its diagnostics and
+"Try It Live" were simulated and it was never connected to a live ORB. It is preserved, unchanged,
+at the tag `archive/orb-dock-station-2.0.0`.
