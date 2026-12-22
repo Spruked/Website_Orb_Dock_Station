@@ -3,6 +3,7 @@ import { Plug, Unplug, RefreshCw, AlertTriangle, Clock } from 'lucide-react';
 import { dock, assetUrl, ApiError } from '../services/api';
 import { TIER_NAME } from '../entitlements/pages';
 import Field from '../components/Field';
+import LicenseCard from '../components/LicenseCard';
 import { useEntitlements } from '../entitlements/EntitlementsContext';
 import { restrictionText } from '../components/Restricted';
 
@@ -55,7 +56,7 @@ function DockConfirm({ target, domain, busy, onConfirm, onCancel }) {
       onChange={(event) => setReason(event.target.value)} />
     <div className="flex gap-3" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
       <button type="button" className="btn btn-ghost" disabled={busy} onClick={onCancel}>Cancel</button>
-      <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onConfirm(reason.trim())}>
+      <button type="button" className="btn btn-primary" disabled={busy || !reason.trim()} title={!reason.trim() ? 'Enter the reason first; it is recorded with the change.' : undefined} onClick={() => onConfirm(reason.trim())}>
         {docking ? <><Plug size={16} /> Dock now</> : <><Unplug size={16} /> Deploy now</>}
       </button>
     </div>
@@ -150,10 +151,10 @@ export default function DockingBay({ project }) {
   const domain = project.domain || '';
 
   let heading = 'Checking presence';
-  let subheading = 'Asking Orb Weaver whether the ORB is docked or live.';
+  let subheading = 'Asking the website whether the ORB is docked or live.';
   if (presenceState === 'not_available') {
     heading = 'Presence not available';
-    subheading = 'This Orb Weaver server does not provide the docking presence control yet, so the station cannot dock, deploy or confirm where the ORB is.';
+    subheading = 'This website does not provide the docking presence control yet, so the station cannot dock, deploy or confirm where the ORB is.';
   } else if (presenceState === 'error') {
     heading = 'Presence unknown';
     subheading = presenceError;
@@ -176,7 +177,7 @@ export default function DockingBay({ project }) {
         {seatImage
           ? <img key={seatImage} src={seatImage} alt={`${identity.display_name || 'Deployed ORB'} docked in the station`} />
           : docked
-            ? <div className="text-xs text-muted" style={{ textAlign: 'center', padding: 16 }}>Docked, but Orb Weaver did not report the deployed ORB's identity</div>
+            ? <div className="text-xs text-muted" style={{ textAlign: 'center', padding: 16 }}>Docked, but the website did not report the deployed ORB's identity</div>
             : <Plug size={48} aria-label={deployed ? 'Empty docking bay: the ORB is live on the website' : 'Docking bay: presence unknown'} style={{ opacity: deployed ? 1 : 0.4 }} />}
       </div>
     </div>
@@ -211,13 +212,14 @@ export default function DockingBay({ project }) {
       <p className="text-secondary text-sm" style={{ marginTop: 6 }}>{stationError}{station ? ' Showing the last values Orb Weaver returned.' : ''}</p>
     </div>}
 
+    <LicenseCard />
+
     <div className="card">
       <h3>Website deployment</h3>
       <div style={{ marginTop: 8 }}>
         <Field label="Website" value={domain || project.name} />
         <Field label="Licensed edition" value={entitlements.licensedTier ? TIER_NAME[entitlements.licensedTier] : ''}
-          missing={entitlements.status === 'unsupported' ? 'Not reported by this website' : entitlements.status === 'loading' ? 'Checking' : 'No valid license'} />
-        <Field label="License" value={entitlements.license ? `${entitlements.license.state}${entitlements.license.license_id ? ` · ${entitlements.license.license_id}` : ''}` : ''} missing="Not reported" mono />
+          missing={entitlements.status === 'unsupported' ? 'Not reported by this website' : entitlements.status === 'loading' ? 'Checking' : entitlements.manifest?.provisioned === false ? 'Licensing not provisioned yet' : 'No valid license'} />
         <Field label="Presence" value={presenceKnown ? presence.state : ''} missing={presenceState === 'not_available' ? 'Not provided by this server' : 'Unknown'} />
         <Field label="Presence changed" value={presenceKnown ? when(presence.changed_at) : ''} missing="Not reported" />
         <Field label="Presence reason" value={presenceKnown ? presence.reason : ''} missing="None recorded" />

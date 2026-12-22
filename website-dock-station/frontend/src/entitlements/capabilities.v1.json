@@ -15,6 +15,7 @@
     "privacy.manage":       {"tier": "basic", "safety": true, "page": "Tools & Permissions", "summary": "Privacy and retention controls, including early deletion of transcripts."},
     "diagnostics.health":   {"tier": "basic", "safety": true, "page": "Diagnostics", "summary": "Service health, connectivity and provider status."},
     "diagnostics.readiness":{"tier": "basic", "safety": true, "page": "Diagnostics", "summary": "Live readiness probe: cognition, voice synthesis, listening, Site World, governance."},
+    "license.install":      {"tier": "basic", "safety": true, "page": "ORB Docking Bay", "summary": "Install or replace this website's signed ORBS license, so an unlicensed website can always be recovered."},
     "qa.capture":           {"tier": "basic", "safety": false, "page": "Statistics & Conversions", "summary": "Text transcripts of every conversation kept for quality assurance."},
     "qa.vendor_access":     {"tier": "basic", "safety": false, "page": "Statistics & Conversions", "summary": "Owner-authorized, scoped, time-limited and logged vendor QA access."},
     "diagnostics.chat":     {"tier": "enhanced", "safety": false, "page": "Diagnostics", "summary": "Interactive diagnostic chat with the ORB."},

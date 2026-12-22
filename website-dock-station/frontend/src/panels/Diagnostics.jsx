@@ -45,7 +45,7 @@ function intelligenceRows(caps, at) {
     m('Configured', llm.configured, { healthy: llm.configured === true, source, measuredAt: at }),
     m('Ready (runtime report)', llm.ready, { healthy: llm.ready === true, source, measuredAt: at, reason: llm.ready === null ? 'Runtime has not checked yet' : undefined }),
     m('Endpoint', llm.endpoint, { healthy: true, source, measuredAt: at }),
-    ...(caps?.host === 'pops' ? [] : [notConnected('NVIDIA Nemotron', 'Nemotron is not connected by the selected Orb Weaver host.')]),
+    ...(caps?.host === 'contract' ? [] : [notConnected('NVIDIA Nemotron', 'Nemotron is not connected by the selected Orb Weaver host.')]),
   ];
 }
 function voiceRows(caps, at) {
@@ -59,7 +59,7 @@ function voiceRows(caps, at) {
     rows.push(m('Speech synthesis ready', tts.ready, { healthy: tts.ready === true, source, measuredAt: at, reason: tts.ready === null ? 'Runtime has not checked yet' : undefined }));
   } else rows.push(m('Speech synthesis', null, { source, reason: 'Not reported' }));
   if (voice) rows.push(m('Speech recognition engine', voice.stt?.provider || voice.recorded_audio_stt, { healthy: true, source, measuredAt: at }));
-  if (caps?.host !== 'pops') rows.push(notConnected('Voice Studio', 'Voice Studio is not connected by the selected Orb Weaver host.'));
+  if (caps?.host !== 'contract') rows.push(notConnected('Voice Studio', 'Voice Studio is not connected by the selected Orb Weaver host.'));
   return rows;
 }
 function siteWorldRows(sw, at) {
@@ -169,7 +169,7 @@ export default function Diagnostics({ project }) {
     { id: 'voice', label: 'Voice', rows: voiceRows(caps, capsAt) },
     { id: 'site_world', label: 'Site World', rows: siteWorldRows(siteWorld, siteWorldAt) },
     { id: 'governance', label: 'Governance', rows: governanceRows(station, stationAt) },
-    { id: 'installation', label: 'Installation & loader', rows: [notConnected('Loader connectivity', 'Orb Weaver does not report loader connectivity for an installation yet.'), notConnected('Registered site', 'orbsweaver.com is not in Orb Weaver\'s ORB install registry yet (the registry lists orbweaver.spruked.com).')] },
+    { id: 'installation', label: 'Installation & loader', rows: [notConnected('Loader connectivity', 'Orb Weaver does not report loader connectivity for an installation yet.'), notConnected('Registered site', 'The website does not report its ORB install registration yet.')] },
     { id: 'websocket', label: 'WebSocket', rows: [notConnected('Connection and recovery', 'No WebSocket measurement source is connected yet.')] },
     { id: 'pointer', label: 'Pointer', rows: [notConnected('Resolution, verification and blocked targets', 'Pointer readiness for one route is included in Runtime readiness; full pointer diagnostics are not connected yet.')] },
     { id: 'lidar', label: 'LiDAR', rows: [notConnected('Movement and positioning', 'No LiDAR measurement source is connected yet.')] },

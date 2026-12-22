@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { auth, connection, POPS_SERVER, projects as projectApi, subscribeServiceStatus, onSignedOut } from './services/api';
+import { auth, connection, discoverContract, projects as projectApi, subscribeServiceStatus, onSignedOut } from './services/api';
+import { DEVELOPMENT_BUILD, PROFILE } from './services/deployment';
 import Layout from './components/Layout';
 import PendingPage from './components/PendingPage';
 import DockingBay from './panels/DockingBay';
@@ -53,6 +54,19 @@ const PENDING = {
   },
 };
 
+function NotPaired() {
+  return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-bg)' }}>
+    <div className="card" style={{ width: 460, textAlign: 'center' }}>
+      <img src={brandLogo} alt="Pro Prime Series AI" width={96} height={96} style={{ borderRadius: 16 }} />
+      <h2 style={{ fontSize: 20, marginTop: 12 }}>This Dock Station is not paired</h2>
+      <p className="text-secondary text-sm" style={{ marginTop: 8 }}>
+        {PROFILE?.invalid || 'Every Dock Station is manufactured by Orb Weaver for one website ORB. This installation has no deployment profile, so it cannot connect to any website.'}
+      </p>
+      <p className="text-xs text-muted" style={{ marginTop: 12 }}>Install the Dock Station that came with your Website ORBS deployment package.</p>
+    </div>
+  </div>;
+}
+
 function Login({ onSignedIn }) {
   const [server, setServer] = useState(connection.server());
   const [assets, setAssets] = useState(connection.assets());
@@ -60,16 +74,17 @@ function Login({ onSignedIn }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const profile = connection.profile;
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true); setError('');
-    connection.setServer(server);
-    connection.setAssets(assets);
+    if (!connection.paired) { connection.setServer(server); connection.setAssets(assets); }
     try {
-      const customer = await auth.login(email.trim(), password);
+      await discoverContract();
+      const user = await auth.login(email.trim(), password);
       setPassword('');
-      onSignedIn(customer);
+      onSignedIn(user);
     } catch (reason) {
       setError(reason?.message || 'Sign-in failed.');
     } finally {
@@ -83,25 +98,22 @@ function Login({ onSignedIn }) {
         <img src={brandLogo} alt="Pro Prime Series AI" width={120} height={120} style={{ borderRadius: 16 }} />
         <div style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.14em', fontSize: 12, color: 'var(--color-accent-light)', marginTop: 8 }}>PRO PRIME SERIES AI LLC</div>
         <h2 style={{ fontSize: 22, marginTop: 10 }}>ORBS Website Dock Station</h2>
-        <p className="text-secondary" style={{ fontSize: 13 }}>Website owner sign-in</p>
+        <p className="text-secondary" style={{ fontSize: 13 }}>
+          {profile ? `${profile.orbName} · ${profile.websiteName}` : 'Development connection'}
+        </p>
       </div>
       <div className="flex flex-col gap-3">
-        <label className="text-xs text-muted" htmlFor="login-email">Email</label>
+        <label className="text-xs text-muted" htmlFor="login-email">Owner email</label>
         <input id="login-email" className="input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <label className="text-xs text-muted" htmlFor="login-password">Password</label>
         <input id="login-password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <details>
-          <summary className="text-xs text-muted" style={{ cursor: 'pointer' }}>Server settings</summary>
-          <label className="text-xs text-muted" htmlFor="login-server" style={{ display: 'block', marginTop: 8 }}>API address</label>
+        {!connection.paired && <details open>
+          <summary className="text-xs text-muted" style={{ cursor: 'pointer' }}>Development host (not available in shipped installations)</summary>
+          <label className="text-xs text-muted" htmlFor="login-server" style={{ display: 'block', marginTop: 8 }}>Website host address</label>
           <input id="login-server" className="input" value={server} onChange={(e) => setServer(e.target.value)} />
           <label className="text-xs text-muted" htmlFor="login-assets" style={{ display: 'block', marginTop: 8 }}>Asset address (ORB skins)</label>
           <input id="login-assets" className="input" value={assets} onChange={(e) => setAssets(e.target.value)} />
-          <button type="button" className="btn btn-secondary" style={{ marginTop: 8 }} onClick={() => {
-            setServer(POPS_SERVER);
-            setAssets(POPS_SERVER);
-            setError('');
-          }}>Use POPS Proof</button>
-        </details>
+        </details>}
         {error && <p role="alert" className="text-danger text-sm">{error}</p>}
         <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </div>
@@ -138,6 +150,7 @@ function PageContent({ activePanel, project }) {
 
 export default function App() {
   const [signedIn, setSignedIn] = useState(Boolean(connection.token()));
+  if (!connection.paired && !DEVELOPMENT_BUILD) return <NotPaired />;
   return <EntitlementsProvider signedIn={signedIn}>
     <Station signedIn={signedIn} setSignedIn={setSignedIn} />
   </EntitlementsProvider>;
@@ -155,6 +168,7 @@ function Station({ signedIn, setSignedIn }) {
 
   const loadProjects = useCallback(async () => {
     try {
+      if (!connection.contract()) await discoverContract();
       const list = await projectApi.list();
       setProjectList(Array.isArray(list) ? list : []);
       setProjectError('');
@@ -192,12 +206,12 @@ function Station({ signedIn, setSignedIn }) {
   if (!projectList) {
     content = <div className="p-6">
       <h1 style={{ fontSize: 24, marginBottom: 8 }}>Connecting</h1>
-      <p className={projectError ? 'text-warning' : 'text-secondary'}>{projectError || 'Loading your websites from Orb Weaver…'}</p>
+      <p className={projectError ? 'text-warning' : 'text-secondary'}>{projectError || 'Loading your website from its ORB host…'}</p>
     </div>;
   } else if (projectList.length === 0) {
     content = <div className="p-6">
       <h1 style={{ fontSize: 24, marginBottom: 8 }}>No website on this account</h1>
-      <p className="text-secondary">Orb Weaver has no website project for this owner account.</p>
+      <p className="text-secondary">The website host reports no website for this owner account.</p>
     </div>;
   } else if (!project) {
     content = <ProjectPicker list={projectList} onPick={(id) => { connection.setProjectId(id); setProjectId(id); }} />;

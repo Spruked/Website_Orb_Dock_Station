@@ -1,20 +1,25 @@
-// ORBS Website Dock Station — Orb Weaver API client.
+// ORBS Website Dock Station — website host API client.
 //
-// The Dock Station owns presentation and authenticated owner requests only.
-// Orb Weaver owns the ORB's configuration, publication, presence, Site World,
-// governance and evidence. Nothing here stores an authoritative copy of any
-// of those; values shown in the station are always what Orb Weaver returned.
+// The Dock Station owns presentation and authenticated owner requests only. The paired
+// website's host owns the ORB's configuration, presence, Site World, governance,
+// entitlements and evidence. Values shown in the station are always what the host returned.
+//
+// Routing is decided by the contract the host declares at GET /api/dock/contract, never
+// by its hostname. Shipped installations talk only to the website named in their stamped
+// deployment profile (services/deployment.js).
 
-const SERVER_KEY = 'website_dock.orb_weaver_server';
-const ASSET_KEY = 'website_dock.orb_weaver_assets';
+import {
+  DEVELOPMENT_BUILD, LEGACY_DEVELOPMENT_CONTRACT, PAIRED, PROFILE, SUPPORTED_CONTRACTS,
+} from './deployment';
+
+const SERVER_KEY = 'website_dock.dev_server';
+const ASSET_KEY = 'website_dock.dev_assets';
 const TOKEN_KEY = 'website_dock.session_token';
 const PROJECT_KEY = 'website_dock.project_id';
-const HOST_MIGRATION_KEY = 'website_dock.pops_host_migration_v1';
+const CONTRACT_KEY = 'website_dock.contract';
 
-export const POPS_SERVER = 'https://popsproof.com';
-const DEFAULT_SERVER = import.meta.env.VITE_ORB_WEAVER_API_BASE || POPS_SERVER;
-const DEFAULT_ASSETS = import.meta.env.VITE_ORB_WEAVER_ASSET_BASE
-  || (isPopsAddress(DEFAULT_SERVER) ? DEFAULT_SERVER : 'http://127.0.0.1:16510');
+const DEVELOPMENT_SERVER = import.meta.env.VITE_ORBS_DEV_SERVER || 'http://127.0.0.1:16600';
+const DEVELOPMENT_ASSETS = import.meta.env.VITE_ORBS_DEV_ASSETS || 'http://127.0.0.1:16610';
 const REQUEST_TIMEOUT_MS = 15000;
 
 function readLocal(key, fallback = '') {
@@ -27,31 +32,57 @@ function writeLocal(key, value) {
   } catch { /* storage unavailable: the value lasts for this window only */ }
 }
 function trimSlash(value) { return String(value || '').trim().replace(/\/+$/, ''); }
-function isPopsAddress(address) {
-  try { return /(^|\.)popsproof\.com$/i.test(new URL(address).hostname); } catch { return false; }
-}
-function isPopsHost() { return isPopsAddress(connection.server()); }
-function hostPath(orbWeaverPath, popsPath) { return isPopsHost() ? popsPath : orbWeaverPath; }
 
-if (isPopsAddress(DEFAULT_SERVER) && !readLocal(HOST_MIGRATION_KEY)) {
-  const server = trimSlash(readLocal(SERVER_KEY));
-  const assets = trimSlash(readLocal(ASSET_KEY));
-  if (server === 'http://127.0.0.1:16500' && (!assets || assets === 'http://127.0.0.1:16510')) {
-    for (const key of [SERVER_KEY, ASSET_KEY, TOKEN_KEY, PROJECT_KEY]) writeLocal(key, '');
-  }
-  writeLocal(HOST_MIGRATION_KEY, 'done');
-}
+// Saved session values are scoped to the website they belong to, so a token or project
+// from one host can never be sent to another.
+function scoped(key) { return `${key}@${connection.server()}`; }
 
 export const connection = {
-  server: () => trimSlash(readLocal(SERVER_KEY, DEFAULT_SERVER)),
-  assets: () => trimSlash(readLocal(ASSET_KEY, DEFAULT_ASSETS)),
-  setServer: (value) => writeLocal(SERVER_KEY, trimSlash(value)),
-  setAssets: (value) => writeLocal(ASSET_KEY, trimSlash(value)),
-  token: () => readLocal(TOKEN_KEY),
-  setToken: (value) => writeLocal(TOKEN_KEY, value),
-  projectId: () => readLocal(PROJECT_KEY),
-  setProjectId: (value) => writeLocal(PROJECT_KEY, value),
+  paired: PAIRED,
+  profile: PAIRED ? PROFILE : null,
+  /** The website host. Fixed by the deployment profile; editable only in development builds. */
+  server: () => (PAIRED ? PROFILE.origin : trimSlash(readLocal(SERVER_KEY, DEVELOPMENT_SERVER))),
+  assets: () => (PAIRED ? PROFILE.assetOrigin : trimSlash(readLocal(ASSET_KEY, DEVELOPMENT_ASSETS))),
+  setServer: (value) => { if (!PAIRED && DEVELOPMENT_BUILD) writeLocal(SERVER_KEY, trimSlash(value)); },
+  setAssets: (value) => { if (!PAIRED && DEVELOPMENT_BUILD) writeLocal(ASSET_KEY, trimSlash(value)); },
+  token: () => readLocal(scoped(TOKEN_KEY)),
+  setToken: (value) => writeLocal(scoped(TOKEN_KEY), value),
+  projectId: () => readLocal(scoped(PROJECT_KEY)),
+  setProjectId: (value) => writeLocal(scoped(PROJECT_KEY), value),
+  contract: () => readLocal(scoped(CONTRACT_KEY)),
 };
+
+/**
+ * Ask the host which contract it speaks and which website it is. A paired installation
+ * refuses a host whose site ID differs from its profile. Development builds may also
+ * reach Orb Weaver's own development host, which predates the contract.
+ */
+export async function discoverContract() {
+  let declared = null;
+  try {
+    declared = await request('/api/dock/contract', { auth: false, timeoutMs: 10000 });
+  } catch (reason) {
+    if (reason instanceof ApiError && reason.notAvailable && DEVELOPMENT_BUILD && !PAIRED) {
+      writeLocal(scoped(CONTRACT_KEY), LEGACY_DEVELOPMENT_CONTRACT);
+      return { contract: LEGACY_DEVELOPMENT_CONTRACT, site_id: null };
+    }
+    if (reason instanceof ApiError && reason.notAvailable) {
+      throw new ApiError(`${connection.server()} does not provide the ORBS website host contract.`, { status: reason.status, path: '/api/dock/contract' });
+    }
+    throw reason;
+  }
+  if (!declared || !SUPPORTED_CONTRACTS.includes(declared.contract)) {
+    throw new ApiError(`The website host speaks ${declared?.contract || 'an unknown contract'}, which this Dock Station does not support.`, { status: 409 });
+  }
+  if (PAIRED && declared.site_id !== PROFILE.siteId) {
+    throw new ApiError(`This Dock Station is paired with ${PROFILE.siteId}, but ${connection.server()} identifies as ${declared.site_id}. Refusing to connect.`, { status: 409 });
+  }
+  writeLocal(scoped(CONTRACT_KEY), declared.contract);
+  return declared;
+}
+
+function onContractHost() { return connection.contract() !== LEGACY_DEVELOPMENT_CONTRACT; }
+function hostPath(legacyPath, contractPath) { return onContractHost() ? contractPath : legacyPath; }
 
 /** Absolute URL for an Orb Weaver public asset path such as /orb-skins/tuxorb.png. */
 export function assetUrl(path) {
@@ -132,8 +163,8 @@ export async function request(path, { method = 'GET', body, auth = true, timeout
     if (cancelledByCaller) throw new ApiError('Cancelled.', { status: -1, code: 'cancelled', path });
     const timedOut = reason?.name === 'AbortError';
     const message = timedOut
-      ? `Orb Weaver did not answer within ${Math.round(timeoutMs / 1000)} seconds.`
-      : `Orb Weaver is unreachable at ${connection.server()}.`;
+      ? `The website host did not answer within ${Math.round(timeoutMs / 1000)} seconds.`
+      : `The website host is unreachable at ${connection.server()}.`;
     setStatus(serviceStatus.at && serviceStatus.status !== 'offline' ? 'stale' : 'offline', message);
     throw new ApiError(message, { status: 0, path });
   } finally {
@@ -171,20 +202,25 @@ export async function request(path, { method = 'GET', body, auth = true, timeout
   return payload;
 }
 
-// ---- Shared host contract: Orb Weaver adapter and POPS adapter -------------
+// ---- Website host contract (orbs-website-host/1) and Orb Weaver development host ----
 
 export const auth = {
   async login(email, password) {
     const result = await request(hostPath('/api/auth/login', '/api/dock/auth/login'), { method: 'POST', body: { email, password }, auth: false });
     if (!result?.token) throw new ApiError('The selected ORB host did not issue a session.', { status: 500 });
     connection.setToken(result.token);
-    return result.customer;
+    return result.user || result.customer || null;
   },
   me: () => request(hostPath('/api/auth/me', '/api/dock/auth/me')),
   async logout() {
     try { await request(hostPath('/api/auth/logout', '/api/dock/auth/logout'), { method: 'POST' }); }
     finally { connection.setToken(''); setStatus('signed_out'); }
   },
+};
+
+export const license = {
+  /** Install a signed ORBS license on the website (safety capability: always allowed to the owner). */
+  install: (document) => request('/api/dock/license', { method: 'POST', body: { license: document } }),
 };
 
 export const entitlements = {
@@ -238,12 +274,12 @@ export const orb = {
   }),
   /** Published capability declarations of the Website ORB runtime. */
   capabilities: async () => {
-    const result = await request(hostPath('/api/orb/capabilities', '/api/dock/orb/capabilities'), { auth: isPopsHost() });
-    if (!isPopsHost()) return result;
-    return { ...result, host: 'pops', local_llm: result.intelligence, local_tts: result.voice?.tts, voice: result.voice };
+    const result = await request(hostPath('/api/orb/capabilities', '/api/dock/orb/capabilities'), { auth: onContractHost() });
+    if (!onContractHost()) return result;
+    return { ...result, host: 'contract', local_llm: result.intelligence, local_tts: result.voice?.tts, voice: result.voice };
   },
   /** Site World artifact diagnostics for a domain. */
-  siteWorldDiagnostics: (domain) => request(hostPath(`/api/orb/site-world-diagnostics?domain=${encodeURIComponent(domain)}`, `/api/dock/orb/site-world-diagnostics?domain=${encodeURIComponent(domain)}`), { auth: isPopsHost() }),
+  siteWorldDiagnostics: (domain) => request(hostPath(`/api/orb/site-world-diagnostics?domain=${encodeURIComponent(domain)}`, `/api/dock/orb/site-world-diagnostics?domain=${encodeURIComponent(domain)}`), { auth: onContractHost() }),
   /**
    * Exercises the live path: cognition, speech synthesis, speech recognition, Site World,
    * pointer and governance. This warms models and synthesizes a probe, so it is run only
@@ -251,8 +287,8 @@ export const orb = {
    */
   startupReadiness: ({ siteId, targetUrl }) => request(hostPath('/api/orb/startup-readiness', '/api/dock/orb/startup-readiness'), {
     method: 'POST',
-    body: isPopsHost() ? undefined : { site_id: siteId, target_url: targetUrl },
-    auth: isPopsHost(),
+    body: onContractHost() ? undefined : { site_id: siteId, target_url: targetUrl },
+    auth: onContractHost(),
     timeoutMs: 180000,
   }),
 };

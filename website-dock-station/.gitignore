@@ -1,2 +1,6 @@
 desktop/src-tauri/gen/
 desktop/src-tauri/target/
+
+# Per-deployment stamps written by packaging/stamp-deployment.mjs
+frontend/.env.deployment.local
+desktop/src-tauri/tauri.deployment.conf.json

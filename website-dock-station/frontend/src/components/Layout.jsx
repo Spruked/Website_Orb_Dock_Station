@@ -16,6 +16,7 @@ function EditionBadge() {
     if (entitlements.licensedTier) {
       return <span className="badge badge-platinum" title={`Licensed edition reported by this website${entitlements.license?.license_id ? ` · ${entitlements.license.license_id}` : ''}`}>{TIER_NAME[entitlements.licensedTier]}</span>;
     }
+    if (entitlements.manifest?.provisioned === false) return <span className="badge" title={entitlements.license?.message || ''}>Licensing not provisioned</span>;
     return <span className="badge badge-warning" title={entitlements.license?.message || ''}>Unlicensed</span>;
   }
   if (entitlements.status === 'loading') return <span className="badge">Checking license</span>;

@@ -1,0 +1,99 @@
+# ORBS Website Dock Station: Implementation Status
+
+Updated 22 December 2026. Branch `dock-phase-1-platinum` (this repo), with
+`dock-phase-1-entitlements` in `POPS_website` and `Orb_Weaver`. Nothing is merged to `main`,
+no installer has been built from this work, and no live installation has been changed.
+
+**This is a development milestone, not a finished product.** The product is ready for
+acceptance only when every row below is Implemented and Verified.
+
+Status words: **Implemented and verified** (built, and tested against a real host),
+**Implemented** (built and unit-tested, not yet run end to end), **Not started**,
+**Blocked** (waiting on something outside this repository).
+
+## 1. Source baseline
+
+| Item | Status | Notes |
+|---|---|---|
+| 0.3.3 client (GitHub `main`) | Baseline of this branch | |
+| 0.3.4 conversation review | **Blocked** | Exists only on Bryan's machine (`/home/Spruked/projects/orbs-website-dock-station`). Must be pushed before it can be merged. Nothing on this branch removes it; the merge adds it alongside the entitlement work. |
+| Premium renamed Platinum | Implemented | `premium` still accepted. |
+| July 2.0.0 `orb-dock-station` | Not part of the baseline | Simulated diagnostics; to be archived. |
+
+## 2. Customer-agnostic routing and pairing
+
+| Item | Status | Notes |
+|---|---|---|
+| Hostname-based route selection removed | Implemented and verified | Routes follow the contract the host declares at `GET /api/dock/contract`. No customer name, domain or site ID remains in application code or the base Tauri config. |
+| POPS connection controls removed from sign-in | Implemented and verified | Shipped builds have no host field. Development builds show a clearly labelled development host field. |
+| Deployment profile (`orbs-deployment-profile/1`) | Implemented and verified | Stamped by `packaging/stamp-deployment.mjs`; build with `npm run build:deployment`. |
+| Per-installation identity | Implemented | The stamp writes a Tauri overlay: application ID, product and window name, and a security policy allowing only that website. Installer build with the overlay not yet run. |
+| Unpaired production build refuses to connect | Implemented | Shows "This Dock Station is not paired". |
+| Paired Dock refuses another website | Implemented and verified | A Dock paired to `spruked-website` refused the POPS host by site ID. |
+| Saved sessions scoped to their website | Implemented | Token, project and contract keys are stored per host. |
+| Sign-in accepts `user` (Spruked) or `customer` | Implemented | |
+| One-time pairing code and owner password set on first launch | Not started | Contract designed (Architecture Plan Rev 0.2, section 6). POPS and Spruked still use owner credentials from server settings. |
+| Server-side token revocation at sign-out | Not started | Tokens currently expire after 12 hours. |
+
+## 3. Orb Weaver manufacturing and combined installation
+
+| Item | Status | Notes |
+|---|---|---|
+| Signed site license issuing (keygen, issue, verify) | Implemented | `Orb_Weaver/backend/app/licensing`. 12 tests. |
+| Dock installer stamping from a deployment profile | Implemented | `packaging/stamp-deployment.mjs` in this repo. |
+| Manufacturing pipeline producing one package: Website ORBS runtime, Site World, verified pointer configuration, license, deployment profile, pairing code and paired Dock installer | Not started | The largest remaining dependency. Needs the Website ORBS runtime package format and the standard port set. |
+| Standard port set for the shipped runtime | Blocked | Needs a read-only port inventory on Bryan's machine. |
+
+## 4. Editions, signed entitlements and enforcement
+
+| Item | Status | Notes |
+|---|---|---|
+| Capability registry v1 (identical copy in Orb Weaver, POPS, Dock) | Implemented | Includes marketplace, extension and `license.install` capabilities. |
+| POPS server enforcement on every owner route | Implemented and verified | 16 tests; Dock lifecycle run below. |
+| POPS `GET /api/dock/entitlements` manifest | Implemented and verified | |
+| Non-disruptive rollout | Implemented and verified | Until the verification key is installed, POPS is `unprovisioned`: everything it did before licensing keeps working. |
+| License changes take effect without a restart | Implemented | Unit-tested. |
+| Dock reads the manifest; Available / Pending / Restricted page states | Implemented and verified | Basic, Enhanced, unlicensed and unprovisioned all run against the real POPS host. |
+| Spruked enforcement | **Blocked** | Spruked's `/api/dock` code is not on GitHub (still the Oct 28 commit). |
+| Extension licenses (`orbs-extension-license/1`) | Not started | |
+
+## 5. Dock and deploy lifecycle
+
+| Item | Status | Notes |
+|---|---|---|
+| Presence reports `deployable` and its basis (POPS) | Implemented and verified | |
+| Dock enables Deploy from the host's `deployable`, never from an Orb Weaver publication when the host reports it | Implemented and verified | |
+| Unlicensed recovery from the Dock (install license file) | Implemented and verified | Verified: dock, blocked deploy, license installed from the Dock, deploy. |
+| A bad license upload never replaces a good one | Implemented | Unit-tested. |
+| Dock requires a reason before docking or deploying | Implemented | The server already required one. |
+| Public routes refuse while docked (POPS visitor text, transcription, speech; Spruked query and listening) | Not started | Spruked part blocked on its code being pushed. |
+
+Lifecycle acceptance run (real POPS host, Dock UI only), 9 of 9 checks passed:
+unprovisioned dock and deploy; diagnostic chat available; unlicensed badge; dock allowed;
+deploy blocked; license installed from the Dock; deploy after recovery.
+
+## 6. Implemented capabilities versus future work
+
+| Page | Basic / Enhanced / Platinum content | Status |
+|---|---|---|
+| ORB Docking Bay | Dock, deploy, license | Implemented and verified (POPS) |
+| Diagnostics | Health, readiness probe; chat from Enhanced | Implemented and verified (POPS). Five display defects from the 20 Dec audit remain (red light for "not measured", site ID field, learning warning text, API timing, configured-as-healthy). |
+| SEO & Search Intelligence | Category table; AEO, GEO, brand marked Platinum | Interface only. No scan data connected. |
+| Overview | | Not started |
+| Learning & Development | | Not started |
+| Speech & Listening | | Not started |
+| Intelligence & Models | | Not started |
+| Tools & Permissions | Tool registry, owner grants, execution receipts | Not started |
+| Visitor Interactions | | Not started |
+| Statistics & Conversions | QA transcripts, conversation review (0.3.4) | Transcript capture not started; review blocked on 0.3.4 |
+| ORBS Marketplace | Catalog, install, permissions, update, rollback | Not started |
+| Extension framework | Package format, installer, registry, permission broker, audit | Not started |
+
+## 7. Dependencies outside this repository
+
+1. Push Dock 0.3.4 (conversation review) to GitHub.
+2. Push Spruked's `/api/dock` implementation to GitHub.
+3. Read-only port inventory on Bryan's machine.
+4. Decide how tool extensions run (separate processes, recommended, or WebAssembly).
+5. Decide where the marketplace catalog service is hosted.
+6. Generate the Pro Prime signing key on Bryan's machine before any license is issued for a live site.
