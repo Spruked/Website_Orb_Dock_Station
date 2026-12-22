@@ -11,6 +11,29 @@ Status words: **Implemented and verified** (built, and tested against a real hos
 **Implemented** (built and unit-tested, not yet run end to end), **Not started**,
 **Blocked** (waiting on something outside this repository).
 
+## 0. Current priority order (22 December 2026)
+
+Immediate objective: CALI on spruked.com with real, authorized tools that she can discover and
+use within her governance and permission boundaries. Work proceeds in this order:
+
+1. Spruked Dock connectivity and secure pairing.
+2. Dock/deploy lifecycle and visitor-route enforcement while docked.
+3. Runtime capability registry.
+4. MCP server connections and governed tool adapters.
+5. Functional Tools & Permissions page.
+6. Camera and microphone configuration: the camera's microphone preferred, the system default
+   microphone as fallback.
+7. Site World retrieval, browser observation and verified pointer guidance.
+8. Configurable acoustic profiles: the seven canonical sound assets preserved; future
+   marketplace sound packages supported.
+9. Live diagnostics for all of the above.
+
+Still approved and tracked, not displaced: Orb Weaver manufacturing and combined installation,
+marketplace and extension installation, edition upgrades, and the remaining Dock pages.
+Reference for 3 to 9: "Website ORBS Configuration Architecture Upgrade Proposal" (Codex,
+22 Dec 2026): capability states Defined, Implemented, Licensed, Configured, Reachable, Ready,
+Enabled, Admitted, Verified kept separate; the Dock never issues execution permits.
+
 ## 1. Source baseline
 
 | Item | Status | Notes |
