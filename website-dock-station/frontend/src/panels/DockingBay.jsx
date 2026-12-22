@@ -82,7 +82,7 @@ export default function DockingBay({ project }) {
     const [stationResult, presenceResult] = await Promise.allSettled([dock.get(projectId), dock.presence(projectId)]);
     if (!active.current) return;
     if (stationResult.status === 'fulfilled') { setStation(stationResult.value); setStationError(''); }
-    else setStationError(stationResult.reason?.message || 'Orb Weaver did not return the Dock Station record.');
+    else setStationError(stationResult.reason?.message || 'The website did not return the Dock Station record.');
     if (presenceResult.status === 'fulfilled') {
       setPresence(presenceResult.value); setPresenceState('ok'); setPresenceError('');
     } else {
@@ -110,7 +110,7 @@ export default function DockingBay({ project }) {
       setConfirmTarget('');
       await refresh();
     } catch (reason) {
-      setActionError(reason?.message || 'Orb Weaver did not accept the change.');
+      setActionError(reason?.message || 'The website did not accept the change.');
     } finally {
       setBusy(false);
     }
@@ -209,7 +209,7 @@ export default function DockingBay({ project }) {
 
     {stationError && <div className="card" role="alert" style={{ borderColor: 'var(--color-warning)', marginBottom: 16 }}>
       <strong>Dock Station record {station ? 'stale' : 'unavailable'}</strong>
-      <p className="text-secondary text-sm" style={{ marginTop: 6 }}>{stationError}{station ? ' Showing the last values Orb Weaver returned.' : ''}</p>
+      <p className="text-secondary text-sm" style={{ marginTop: 6 }}>{stationError}{station ? ' Showing the last values the website returned.' : ''}</p>
     </div>}
 
     <LicenseCard />

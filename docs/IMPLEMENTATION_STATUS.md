@@ -64,7 +64,8 @@ Enabled, Admitted, Verified kept separate; the Dock never issues execution permi
 | Hostname-based route selection removed | Implemented and verified | Routes follow the contract the host declares at `GET /api/dock/contract`. No customer name, domain or site ID remains in application code or the base Tauri config. |
 | POPS connection controls removed from sign-in | Implemented and verified | Shipped builds have no host field. Development builds show a clearly labelled development host field. |
 | Deployment profile (`orbs-deployment-profile/1`) | Implemented and verified | Stamped by `packaging/stamp-deployment.mjs`; build with `npm run build:deployment`. |
-| Per-installation identity | Implemented | The stamp writes a Tauri overlay: application ID, product and window name, and a security policy allowing only that website. Installer build with the overlay not yet run. |
+| Per-installation identity | Implemented | The stamp writes a Tauri overlay: application ID, product and window name, and a security policy allowing only that website. Three stamped test installers were cross-built on Linux and installed side by side under Wine. Not yet built or run on Windows. |
+| Shortcut, window and tray labelled with the assigned ORB | Implemented | `orb_name`, or `dock_label` / `--label`. Shortcuts verified under Wine: three installs, reinstall, uninstall, a name already in use. Window and tray labels compile but have not been seen running on Windows. |
 | Unpaired production build refuses to connect | Implemented | Shows "This Dock Station is not paired". |
 | Paired Dock refuses another website | Implemented and verified | A Dock paired to `spruked-website` refused the POPS host by site ID. |
 | Saved sessions scoped to their website | Implemented | Token, project and contract keys are stored per host. |

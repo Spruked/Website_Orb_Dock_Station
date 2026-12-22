@@ -6,6 +6,7 @@ import {
 import brandLogo from '../assets/pro-prime-series-logo.png';
 import { useEntitlements } from '../entitlements/EntitlementsContext';
 import { TIER_NAME } from '../entitlements/pages';
+import { connection } from '../services/api';
 
 // Pages with a real panel in this build; must match BUILT_PANELS in App.jsx.
 const BUILT = new Set(['docking', 'overview', 'seo', 'diagnostics', 'tools', 'speech']);
@@ -58,7 +59,7 @@ export default function Layout({ children, activePanel, onNavigate, service, pro
             <img src={brandLogo} alt="Pro Prime Series AI" width={40} height={40} style={{ borderRadius: 8 }} />
             <div>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 14, letterSpacing: '0.02em' }}>ORBS Website Dock Station</div>
-              <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Owner Control Center</div>
+              <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{connection.profile ? `${connection.profile.dockLabel} · ` : ''}Owner Control Center</div>
             </div>
           </div>
           <div style={{ marginTop: 10, fontFamily: 'var(--font-display)', fontSize: 10, letterSpacing: '0.1em', whiteSpace: 'nowrap', color: 'var(--color-accent-light)' }}>PRO PRIME SERIES AI LLC</div>

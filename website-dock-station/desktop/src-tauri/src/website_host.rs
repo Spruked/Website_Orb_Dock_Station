@@ -10,6 +10,14 @@
 use tauri::{menu::{Menu, MenuItem}, tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}, Manager};
 
 const STATION: &str = "station";
+const PRODUCT: &str = "ORBS Website Dock Station";
+
+/// The assigned ORB's label, stamped into the Tauri config at packaging time
+/// (packaging/stamp-deployment.mjs). None in a build that has no assignment.
+fn dock_label(config: &tauri::Config) -> Option<String> {
+    config.plugins.0.get("dock-station")?.get("label")?.as_str()
+        .map(str::trim).filter(|label| !label.is_empty()).map(str::to_owned)
+}
 
 fn show_station(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window(STATION) {
@@ -22,12 +30,15 @@ fn show_station(app: &tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
-            let show = MenuItem::with_id(app, "show", "Show Website Dock Station", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit Website Dock Station", true, None::<&str>)?;
+            let label = dock_label(app.config());
+            let name = label.as_deref().unwrap_or("Website Dock Station");
+            let tooltip = label.as_ref().map_or_else(|| PRODUCT.to_owned(), |label| format!("{label} - {PRODUCT}"));
+            let show = MenuItem::with_id(app, "show", format!("Show {name}"), true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", format!("Quit {name}"), true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
             TrayIconBuilder::new()
                 .icon(tauri::image::Image::from_bytes(include_bytes!("tray.png"))?)
-                .tooltip("ORBS Website Dock Station")
+                .tooltip(tooltip)
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, event| {

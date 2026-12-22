@@ -30,11 +30,11 @@ function show(value) {
   return String(value);
 }
 
-// Turn each Orb Weaver answer into measurement rows for its section.
+// Turn each website host answer into measurement rows for its section.
 function apiRows(api) {
-  if (!api) return [m('Orb Weaver API reachable', null, { source: 'GET /api/auth/me', reason: 'Not measured yet' })];
+  if (!api) return [m('Website host reachable', null, { source: 'Owner session request', reason: 'Not measured yet' })];
   return [
-    m('Orb Weaver API reachable', api.ok, { healthy: api.ok, source: 'GET /api/auth/me', measuredAt: api.at, reason: api.error || 'Owner session request answered' }),
+    m('Website host reachable', api.ok, { healthy: api.ok, source: 'Owner session request', measuredAt: api.at, reason: api.error || 'Owner session request answered' }),
     m('Response time (ms)', api.ok ? api.ms : null, { healthy: api.ok ? api.ms < 2000 : undefined, source: 'Owner session request alone (measured by this station)', measuredAt: api.at }),
   ];
 }
@@ -215,7 +215,7 @@ export default function Diagnostics({ project }) {
   const [readinessBusy, setReadinessBusy] = useState(false);
   // Only Orb Weaver's development host takes a site ID; contract hosts know their own site.
   const legacyHost = connection.contract() === LEGACY_DEVELOPMENT_CONTRACT;
-  const [siteId, setSiteId] = useState(legacyHost ? 'orb-weaver' : '');
+  const [siteId, setSiteId] = useState('');
   const [errors, setErrors] = useState([]);
   const [active, setActive] = useState('runtime');
   const [clock, setClock] = useState(Date.now());
@@ -280,7 +280,7 @@ export default function Diagnostics({ project }) {
     { id: 'voice', label: 'Voice', rows: voiceRows(caps, capsAt) },
     { id: 'site_world', label: 'Site World', rows: siteWorldRows(siteWorld, siteWorldAt) },
     { id: 'governance', label: 'Governance', rows: governanceRows(station, stationAt) },
-    { id: 'installation', label: 'Installation & loader', rows: [notConnected('Loader connectivity', 'Orb Weaver does not report loader connectivity for an installation yet.'), notConnected('Registered site', 'The website does not report its ORB install registration yet.')] },
+    { id: 'installation', label: 'Installation & loader', rows: [notConnected('Loader connectivity', 'The website does not report loader connectivity yet.'), notConnected('Registered site', 'The website does not report its ORB install registration yet.')] },
     { id: 'websocket', label: 'WebSocket', rows: [notConnected('Connection and recovery', 'No WebSocket measurement source is connected yet.')] },
     { id: 'pointer', label: 'Pointer', rows: [notConnected('Resolution, verification and blocked targets', 'Pointer readiness for one route is included in Runtime readiness; full pointer diagnostics are not connected yet.')] },
     { id: 'lidar', label: 'LiDAR', rows: [notConnected('Movement and positioning', 'No LiDAR measurement source is connected yet.')] },

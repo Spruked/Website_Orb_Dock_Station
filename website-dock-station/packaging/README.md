@@ -14,7 +14,8 @@ committed to this repository.
 | `origin` | The website's public HTTPS origin, for example `https://example.com`. |
 | `asset_origin` | Optional. Where ORB skins are served, if not the origin. |
 | `allowed_origins` | Optional. Other origins of the same website, such as `https://www.example.com`. |
-| `orb_name` | The ORB's name, shown on sign-in and in the window title. |
+| `orb_name` | The ORB's name, shown on sign-in. |
+| `dock_label` | Optional. The name on the shortcut, window and tray. Defaults to `orb_name`. |
 | `website_name` | The website's name as the owner knows it. |
 | `contract` | `orbs-website-host/1` |
 
@@ -32,11 +33,23 @@ cd desktop/src-tauri
 npx tauri build --config tauri.deployment.conf.json   # installer with its own identity
 ```
 
-The stamp writes two ignored files: `frontend/.env.deployment.local` and
-`desktop/src-tauri/tauri.deployment.conf.json`. The overlay gives the installation its own
-application ID (`com.spruked.orbs.websitedockstation.<deployment id>`), product and window name,
+The stamp writes three ignored files: `frontend/.env.deployment.local`,
+`desktop/src-tauri/tauri.deployment.conf.json` and
+`desktop/src-tauri/nsis/dock-shortcuts.deployment.nsh`. The overlay gives the installation its own
+application ID (`com.spruked.orbs.websitedockstation.<deployment id>`), product name (from the
+website's name, which also names its install folder), window and tray name (from the label),
 and a security policy that allows only that website. Installations for different websites
 therefore install side by side and share nothing.
+
+## Label
+
+The desktop and Start menu shortcuts are named with the label alone, so an owner with several
+Dock Stations can tell them apart. The window title is `<label> - ORBS Website Dock Station`.
+To set a label that differs from the ORB's name, add `--label "<name>"` to the stamp command.
+The label is presentation only; it never affects which website the Dock connects to.
+
+If another program already owns `<label>.lnk`, the shortcut becomes `<label> Dock.lnk` and the
+other one is left alone. Test: `node --test packaging/stamp-deployment.test.mjs`.
 
 `--development` allows an `http://` origin and an unsigned bare profile (a local host) and keeps
 development behaviour. Never ship a development stamp.

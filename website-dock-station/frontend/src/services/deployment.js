@@ -38,6 +38,7 @@ function parseProfile(raw) {
       origin: trimSlash(origin.origin),
       assetOrigin: trimSlash(profile.asset_origin || origin.origin),
       orbName: profile.orb_name || 'Website ORB',
+      dockLabel: profile.dock_label || profile.orb_name || 'Website ORB',
       websiteName: profile.website_name || origin.hostname,
       contract: profile.contract,
     };
