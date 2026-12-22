@@ -218,6 +218,31 @@ export const auth = {
   },
 };
 
+export const runtime = {
+  /** Every tool the website's ORB runtime has, with separate states (orbs-runtime-capabilities/1). */
+  capabilities: () => request('/api/dock/runtime/capabilities'),
+};
+
+export const tools = {
+  /** Turn one tool on or off for the live ORB; the website enforces it on the next turn. */
+  setEnabled: (toolId, enabled, reason) => request(`/api/dock/tools/${encodeURIComponent(toolId)}/permission`, { method: 'POST', body: { enabled, reason } }),
+  /** Per-action receipts: admitted, refused, browser result (orbs-tool-audit/1). */
+  audit: (limit = 100) => request(`/api/dock/tools/audit?limit=${encodeURIComponent(limit)}`),
+};
+
+export const devices = {
+  /** Visitor input device policy and camera observation setting (orbs-device-policy/1). */
+  policy: () => request('/api/dock/devices/policy'),
+  setPolicy: (policy, reason) => request('/api/dock/devices/policy', { method: 'PUT', body: { ...policy, reason } }),
+};
+
+export const acoustic = {
+  /** Acoustic profile: canonical sound events, selected sound, volume, packages (orbs-acoustic-profile/1). */
+  profile: () => request('/api/dock/acoustic/profile'),
+  setEvent: (eventId, change, reason) => request(`/api/dock/acoustic/events/${encodeURIComponent(eventId)}`, { method: 'PUT', body: { ...change, reason } }),
+  previewUrl: (soundId) => `/api/dock/acoustic/sounds/${encodeURIComponent(soundId)}/preview`,
+};
+
 export const license = {
   /** Install a signed ORBS license on the website (safety capability: always allowed to the owner). */
   install: (document) => request('/api/dock/license', { method: 'POST', body: { license: document } }),

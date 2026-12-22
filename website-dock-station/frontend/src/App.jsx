@@ -6,6 +6,8 @@ import PendingPage from './components/PendingPage';
 import DockingBay from './panels/DockingBay';
 import SeoSearchIntelligence from './panels/SeoSearchIntelligence';
 import Diagnostics from './panels/Diagnostics';
+import ToolsPermissions from './panels/ToolsPermissions';
+import SpeechListening from './panels/SpeechListening';
 import { EntitlementsProvider, useEntitlements } from './entitlements/EntitlementsContext';
 import { RestrictedPage } from './components/Restricted';
 import brandLogo from './assets/pro-prime-series-logo.png';
@@ -137,6 +139,8 @@ const BUILT_PANELS = {
   docking: (project) => <DockingBay project={project} />,
   seo: (project) => <SeoSearchIntelligence project={project} />,
   diagnostics: (project) => <Diagnostics project={project} />,
+  tools: (project) => <ToolsPermissions project={project} />,
+  speech: (project) => <SpeechListening project={project} />,
 };
 
 function PageContent({ activePanel, project }) {

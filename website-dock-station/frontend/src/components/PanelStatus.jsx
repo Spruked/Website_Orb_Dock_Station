@@ -5,10 +5,10 @@ import React from 'react';
 export default function PanelStatus({ hasData, loading = false, error = '', unavailableText = '', children }) {
   const state = loading ? 'Loading' : error ? (hasData ? 'Stale' : 'Offline') : hasData ? 'Connected' : 'Unavailable';
   const detail = error
-    ? `${error}${hasData ? ' Showing the last values Orb Weaver returned.' : ''}`
+    ? `${error}${hasData ? ' Showing the last values the website returned.' : ''}`
     : hasData
-      ? 'Values shown are what Orb Weaver returned.'
-      : (unavailableText || 'Orb Weaver has not provided this information.');
+      ? 'Values shown are what the website returned.'
+      : (unavailableText || 'The website has not provided this information.');
   return <>
     <div className="card" role="status" style={{ marginBottom: 16, borderColor: error ? 'var(--color-warning)' : 'var(--color-border)' }}>
       <div className="flex justify-between items-center">

@@ -34,6 +34,20 @@ Reference for 3 to 9: "Website ORBS Configuration Architecture Upgrade Proposal"
 22 Dec 2026): capability states Defined, Implemented, Licensed, Configured, Reachable, Ready,
 Enabled, Admitted, Verified kept separate; the Dock never issues execution permits.
 
+## 0.1 Progress on the current priorities
+
+| Priority | Status |
+|---|---|
+| 1. Spruked connectivity and pairing | Contract written (`docs/orbs-website-host-v1.md`). Spruked host additions are Codex's (blocked until Spruked's code is pushed). Pairing endpoint designed, not built on any host. |
+| 2. Lifecycle and docked refusal | POPS: `deployable` implemented and verified. Docked refusal of public routes not built on either host yet. |
+| 3. Runtime capability registry | POPS: `GET /api/dock/runtime/capabilities` implemented and tested, seven separate states, nulls where unmeasured. Spruked: Codex. |
+| 4. MCP and tool adapters | POPS already has a schema-validated website tool registry (`website-mcp-adapter.v1`); now gated by owner switches with receipts. External MCP servers: not started. |
+| 5. Tools & Permissions page | Implemented and verified against POPS: tools by category, separate states, owner on/off with reason, the ORB stops offering a disabled tool, receipts. |
+| 6. Camera and microphone | Contract written (camera microphone by shared device group, default fallback, camera consent separate). Dock page built; no host implements it yet, so it shows Pending. |
+| 7. Site World, observation, pointer | POPS tools exist (`website.retrieve_knowledge`, `website.resolve_target`, `website.point`); governed admission beyond schema checks and owner switches not yet integrated. |
+| 8. Acoustic profiles | Contract written; Dock page built (selection, volume, mute, preview, restore canonical, packages). The seven canonical sounds come from the host; no host implements it yet. |
+| 9. Live diagnostics for these | Not started beyond existing Diagnostics. |
+
 ## 1. Source baseline
 
 | Item | Status | Notes |
