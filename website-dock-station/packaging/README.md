@@ -20,8 +20,13 @@ committed to this repository.
 
 ## Stamp and build
 
+Orb Weaver's manufacturing run (`manufacture_website_orb(..., credentials=...)`) writes the signed
+profile to the package as `deployment/dock-deployment-profile.json`, next to the website's
+license, verification key and pairing record. A shipped stamp must verify the signature:
+
 ```bash
-node packaging/stamp-deployment.mjs /path/to/profile.json
+node packaging/stamp-deployment.mjs <package>/deployment/dock-deployment-profile.json \
+  --public-key <package>/deployment/orbs-license-public-key.pem
 npm --prefix frontend run build:deployment            # interface with the profile built in
 cd desktop/src-tauri
 npx tauri build --config tauri.deployment.conf.json   # installer with its own identity
@@ -33,5 +38,5 @@ application ID (`com.spruked.orbs.websitedockstation.<deployment id>`), product 
 and a security policy that allows only that website. Installations for different websites
 therefore install side by side and share nothing.
 
-`--development` allows an `http://` origin (a local host) and keeps development behaviour.
-Never ship a development stamp.
+`--development` allows an `http://` origin and an unsigned bare profile (a local host) and keeps
+development behaviour. Never ship a development stamp.

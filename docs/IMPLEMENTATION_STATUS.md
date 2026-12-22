@@ -38,7 +38,7 @@ Enabled, Admitted, Verified kept separate; the Dock never issues execution permi
 
 | Priority | Status |
 |---|---|
-| 1. Spruked connectivity and pairing | Contract written (`docs/orbs-website-host-v1.md`). Spruked host additions are Codex's (blocked until Spruked's code is pushed). Pairing endpoint designed, not built on any host. |
+| 1. Spruked connectivity and pairing | Contract written (`docs/orbs-website-host-v1.md`). Pairing implemented and verified end to end on POPS: Orb Weaver issues the code, the Dock's first launch pairs, the owner signs in with the password they chose. Spruked host additions are Codex's (blocked until Spruked's code is pushed). |
 | 2. Lifecycle and docked refusal | POPS: `deployable` implemented and verified. Docked refusal of public routes not built on either host yet. |
 | 3. Runtime capability registry | POPS: `GET /api/dock/runtime/capabilities` implemented and tested, seven separate states, nulls where unmeasured. Spruked: Codex. |
 | 4. MCP and tool adapters | POPS already has a schema-validated website tool registry (`website-mcp-adapter.v1`); now gated by owner switches with receipts. External MCP servers: not started. |
@@ -69,16 +69,16 @@ Enabled, Admitted, Verified kept separate; the Dock never issues execution permi
 | Paired Dock refuses another website | Implemented and verified | A Dock paired to `spruked-website` refused the POPS host by site ID. |
 | Saved sessions scoped to their website | Implemented | Token, project and contract keys are stored per host. |
 | Sign-in accepts `user` (Spruked) or `customer` | Implemented | |
-| One-time pairing code and owner password set on first launch | Not started | Contract designed (Architecture Plan Rev 0.2, section 6). POPS and Spruked still use owner credentials from server settings. |
-| Server-side token revocation at sign-out | Not started | Tokens currently expire after 12 hours. |
+| One-time pairing code and owner password set on first launch | Implemented and verified (POPS) | Code issued by Orb Weaver manufacturing, only its scrypt hash on the website; burned on use; 10-attempt limit; 14-day expiry; owner password stored as a salted scrypt hash. Environment credentials keep working until a site is paired. Spruked: Codex. |
+| Server-side token revocation at sign-out | Implemented (POPS) | Each session has an ID; sign-out revokes it until it would have expired. |
 
 ## 3. Orb Weaver manufacturing and combined installation
 
 | Item | Status | Notes |
 |---|---|---|
 | Signed site license issuing (keygen, issue, verify) | Implemented | `Orb_Weaver/backend/app/licensing`. 12 tests. |
-| Dock installer stamping from a deployment profile | Implemented | `packaging/stamp-deployment.mjs` in this repo. |
-| Manufacturing pipeline producing one package: Website ORBS runtime, Site World, verified pointer configuration, license, deployment profile, pairing code and paired Dock installer | Not started | The largest remaining dependency. Needs the Website ORBS runtime package format and the standard port set. |
+| Dock installer stamping from a deployment profile | Implemented and verified | `packaging/stamp-deployment.mjs` verifies the manufactured profile's signature; shipped stamps refuse unsigned profiles. |
+| Manufacturing pipeline producing one package | Partly implemented | Orb Weaver's existing `manufacture_website_orb` already compiles Site World, pointers and the A Priori vault into the runtime package and orbpack. It now also issues, when given `credentials`, the signed Dock profile, the edition license, the verification key and the pairing record into the package (tested through the real pipeline; the pairing code is returned once and written nowhere). Not yet: building the Dock installer inside the pipeline, and the standard port set. |
 | Standard port set for the shipped runtime | Blocked | Needs a read-only port inventory on Bryan's machine. |
 
 ## 4. Editions, signed entitlements and enforcement

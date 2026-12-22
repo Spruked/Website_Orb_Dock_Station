@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { auth, connection, discoverContract, projects as projectApi, subscribeServiceStatus, onSignedOut } from './services/api';
+import { auth, connection, discoverContract, pairing, projects as projectApi, subscribeServiceStatus, onSignedOut } from './services/api';
 import { DEVELOPMENT_BUILD, PROFILE } from './services/deployment';
 import Layout from './components/Layout';
 import PendingPage from './components/PendingPage';
@@ -69,14 +69,79 @@ function NotPaired() {
   </div>;
 }
 
+function Pairing({ onSignedIn, onCancel }) {
+  const [code, setCode] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const profile = connection.profile;
+  const mismatch = confirm && password !== confirm;
+  const tooShort = password && password.length < 12;
+
+  async function submit(event) {
+    event.preventDefault();
+    if (password !== confirm) { setError('The passwords do not match.'); return; }
+    setBusy(true); setError('');
+    try {
+      await discoverContract();
+      const user = await pairing.complete(code.trim(), email.trim(), password);
+      setPassword(''); setConfirm(''); setCode('');
+      onSignedIn(user);
+    } catch (reason) {
+      setError(reason?.message || 'Pairing failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-bg)' }}>
+    <form className="card" style={{ width: 440 }} onSubmit={submit}>
+      <div style={{ textAlign: 'center', marginBottom: 16 }}>
+        <img src={brandLogo} alt="Pro Prime Series AI" width={96} height={96} style={{ borderRadius: 16 }} />
+        <h2 style={{ fontSize: 20, marginTop: 10 }}>Pair this Dock Station</h2>
+        <p className="text-secondary" style={{ fontSize: 13 }}>{profile ? `${profile.orbName} · ${profile.websiteName}` : 'Development connection'}</p>
+        <p className="text-xs text-muted" style={{ marginTop: 6 }}>Enter the one-time pairing code from your deployment package, then choose the email and password you will sign in with. The code works once.</p>
+      </div>
+      <div className="flex flex-col gap-3">
+        <label className="text-xs text-muted" htmlFor="pair-code">Pairing code</label>
+        <input id="pair-code" className="input mono" autoComplete="one-time-code" required placeholder="XXXXX-XXXXX-XXXXX-XXXXX" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <label className="text-xs text-muted" htmlFor="pair-email">Owner email</label>
+        <input id="pair-email" className="input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label className="text-xs text-muted" htmlFor="pair-password">New password (at least 12 characters)</label>
+        <input id="pair-password" className="input" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <label className="text-xs text-muted" htmlFor="pair-confirm">Confirm password</label>
+        <input id="pair-confirm" className="input" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        {(mismatch || tooShort) && <p className="text-warning text-xs">{mismatch ? 'The passwords do not match.' : 'Use at least 12 characters.'}</p>}
+        {error && <p role="alert" className="text-danger text-sm">{error}</p>}
+        <button className="btn btn-primary" type="submit" disabled={busy || mismatch || tooShort || !code || !email || !password}>{busy ? 'Pairing…' : 'Pair and sign in'}</button>
+        <button className="btn btn-ghost" type="button" onClick={onCancel}>I already have a password</button>
+      </div>
+    </form>
+  </div>;
+}
+
 function Login({ onSignedIn }) {
   const [server, setServer] = useState(connection.server());
+  const [pairingAvailable, setPairingAvailable] = useState(false);
+  const [showPairing, setShowPairing] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    discoverContract()
+      .then((declared) => { if (alive && declared?.pairing === 'available') { setPairingAvailable(true); setShowPairing(true); } })
+      .catch(() => { /* reported when the owner signs in */ });
+    return () => { alive = false; };
+  }, []);
   const [assets, setAssets] = useState(connection.assets());
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const profile = connection.profile;
+
+  if (showPairing) return <Pairing onSignedIn={onSignedIn} onCancel={() => setShowPairing(false)} />;
 
   async function submit(event) {
     event.preventDefault();
@@ -118,6 +183,7 @@ function Login({ onSignedIn }) {
         </details>}
         {error && <p role="alert" className="text-danger text-sm">{error}</p>}
         <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        {pairingAvailable && <button className="btn btn-ghost" type="button" onClick={() => setShowPairing(true)}>First launch: pair with a code</button>}
       </div>
     </form>
   </div>;
