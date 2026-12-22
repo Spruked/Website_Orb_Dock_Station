@@ -9,4 +9,4 @@ The authoritative source for the ORBS Website Dock Station: [`website-dock-stati
 
 The July 2.0.0 `orb-dock-station` (FastAPI, React, Electron) is retired: its diagnostics and
 "Try It Live" were simulated and it was never connected to a live ORB. It is preserved, unchanged,
-at the tag `archive/orb-dock-station-2.0.0`.
+in the repository history at commit `659cb08`.

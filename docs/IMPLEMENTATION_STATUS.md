@@ -18,7 +18,7 @@ Status words: **Implemented and verified** (built, and tested against a real hos
 | 0.3.3 client (GitHub `main`) | Baseline of this branch | |
 | 0.3.4 conversation review | **Blocked** | Exists only on Bryan's machine (`/home/Spruked/projects/orbs-website-dock-station`). Must be pushed before it can be merged. Nothing on this branch removes it; the merge adds it alongside the entitlement work. |
 | Premium renamed Platinum | Implemented | `premium` still accepted. |
-| July 2.0.0 `orb-dock-station` | Retired | Removed from `main`; preserved unchanged at tag `archive/orb-dock-station-2.0.0`. Simulated diagnostics. |
+| July 2.0.0 `orb-dock-station` | Retired | Removed from `main`; preserved unchanged in history at commit `659cb08`. Simulated diagnostics. |
 
 ## 2. Customer-agnostic routing and pairing
 
