@@ -1,0 +1,68 @@
+Website_Orb_Dock_Station-main
+|-- docs
+|   |-- IMPLEMENTATION_STATUS.md
+|   |-- orbs-website-host-v1.md
+|   \-- Website_Dock_Station_Tier_Specification_Rev0.1.md
+|-- website-dock-station
+|   |-- desktop
+|   |   |-- src-tauri
+|   |   |   |-- icons
+|   |   |   |   |-- 128x128.png
+|   |   |   |   |-- 128x128@2x.png
+|   |   |   |   |-- 32x32.png
+|   |   |   |   |-- icon.ico
+|   |   |   |   \-- icon.png
+|   |   |   |-- src
+|   |   |   |   |-- main.rs
+|   |   |   |   |-- tray.png
+|   |   |   |   \-- website_host.rs
+|   |   |   |-- build.rs
+|   |   |   |-- Cargo.lock
+|   |   |   |-- Cargo.toml
+|   |   |   \-- tauri.conf.json
+|   |   |-- package-lock.json
+|   |   \-- package.json
+|   |-- frontend
+|   |   |-- src
+|   |   |   |-- assets
+|   |   |   |   \-- pro-prime-series-logo.png
+|   |   |   |-- components
+|   |   |   |   |-- DiagnosticChat.jsx
+|   |   |   |   |-- Field.jsx
+|   |   |   |   |-- Layout.jsx
+|   |   |   |   |-- LicenseCard.jsx
+|   |   |   |   |-- PanelStatus.jsx
+|   |   |   |   |-- PendingPage.jsx
+|   |   |   |   \-- Restricted.jsx
+|   |   |   |-- entitlements
+|   |   |   |   |-- capabilities.v1.json
+|   |   |   |   |-- EntitlementsContext.jsx
+|   |   |   |   \-- pages.js
+|   |   |   |-- panels
+|   |   |   |   |-- Diagnostics.jsx
+|   |   |   |   |-- DockingBay.jsx
+|   |   |   |   |-- Overview.jsx
+|   |   |   |   |-- SeoSearchIntelligence.jsx
+|   |   |   |   |-- SpeechListening.jsx
+|   |   |   |   \-- ToolsPermissions.jsx
+|   |   |   |-- services
+|   |   |   |   |-- api.js
+|   |   |   |   \-- deployment.js
+|   |   |   |-- styles
+|   |   |   |   |-- base.css
+|   |   |   |   \-- theme.css
+|   |   |   |-- App.jsx
+|   |   |   |-- main.jsx
+|   |   |   \-- tier.js
+|   |   |-- .env.example
+|   |   |-- index.html
+|   |   |-- package-lock.json
+|   |   |-- package.json
+|   |   \-- vite.config.js
+|   |-- packaging
+|   |   |-- README.md
+|   |   \-- stamp-deployment.mjs
+|   |-- .gitignore
+|   \-- README.md
+|-- .gitignore
+\-- README.md
