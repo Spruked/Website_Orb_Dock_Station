@@ -7,6 +7,7 @@ import DockingBay from './panels/DockingBay';
 import SeoSearchIntelligence from './panels/SeoSearchIntelligence';
 import Diagnostics from './panels/Diagnostics';
 import ToolsPermissions from './panels/ToolsPermissions';
+import Overview from './panels/Overview';
 import SpeechListening from './panels/SpeechListening';
 import { EntitlementsProvider, useEntitlements } from './entitlements/EntitlementsContext';
 import { RestrictedPage } from './components/Restricted';
@@ -206,6 +207,7 @@ const BUILT_PANELS = {
   seo: (project) => <SeoSearchIntelligence project={project} />,
   diagnostics: (project) => <Diagnostics project={project} />,
   tools: (project) => <ToolsPermissions project={project} />,
+  overview: (project) => <Overview project={project} />,
   speech: (project) => <SpeechListening project={project} />,
 };
 

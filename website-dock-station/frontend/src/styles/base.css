@@ -254,6 +254,7 @@ input[type="range"]::-webkit-slider-thumb {
 }
 .health-light-green { background: var(--color-success); color: var(--color-success); }
 .health-light-red { background: var(--color-danger); color: var(--color-danger); }
+.health-light-neutral { background: transparent; border: 1px solid var(--color-text-muted); box-shadow: none; }
 
 .diagnostic-tabs {
   display: flex;
@@ -444,3 +445,6 @@ h1 { letter-spacing: 0.02em; }
 .data-table th, .data-table td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--color-border-subtle); vertical-align: top; }
 .data-table th { color: var(--color-text-secondary); font-weight: 600; }
 .mono { font-family: var(--font-mono); }
+
+.overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .overview-grid { grid-template-columns: 1fr; } }

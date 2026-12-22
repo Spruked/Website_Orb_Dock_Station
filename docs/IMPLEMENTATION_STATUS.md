@@ -40,7 +40,7 @@ Enabled, Admitted, Verified kept separate; the Dock never issues execution permi
 |---|---|
 | 1. Spruked connectivity and pairing | Contract written (`docs/orbs-website-host-v1.md`). Pairing implemented and verified end to end on POPS: Orb Weaver issues the code, the Dock's first launch pairs, the owner signs in with the password they chose. Spruked host additions are Codex's (blocked until Spruked's code is pushed). |
 | 2. Lifecycle and docked refusal | POPS: `deployable` implemented and verified. Docked refusal of public routes not built on either host yet. |
-| 3. Runtime capability registry | POPS: `GET /api/dock/runtime/capabilities` implemented and tested, seven separate states, nulls where unmeasured. Spruked: Codex. |
+| 3. Runtime capability registry | POPS: `GET /api/dock/runtime/capabilities` and `GET /api/dock/runtime/services` implemented and tested; separate states, nulls where unmeasured. Spruked: Codex. |
 | 4. MCP and tool adapters | POPS already has a schema-validated website tool registry (`website-mcp-adapter.v1`); now gated by owner switches with receipts. External MCP servers: not started. |
 | 5. Tools & Permissions page | Implemented and verified against POPS: tools by category, separate states, owner on/off with reason, the ORB stops offering a disabled tool, receipts. |
 | 6. Camera and microphone | Contract written (camera microphone by shared device group, default fallback, camera consent separate). Dock page built; no host implements it yet, so it shows Pending. |
@@ -115,13 +115,13 @@ deploy blocked; license installed from the Dock; deploy after recovery.
 | Page | Basic / Enhanced / Platinum content | Status |
 |---|---|---|
 | ORB Docking Bay | Dock, deploy, license | Implemented and verified (POPS) |
-| Diagnostics | Health, readiness probe; chat from Enhanced | Implemented and verified (POPS). Five display defects from the 20 Dec audit remain (red light for "not measured", site ID field, learning warning text, API timing, configured-as-healthy). |
+| Diagnostics | Health, readiness probe, services, tools, devices, sound; chat from Enhanced | Implemented and verified (POPS). The five display defects from the 20 Dec audit are fixed: unmeasured and configured values show a neutral light, the site ID field appears only for Orb Weaver's development host, the learning warning only for that host, and API time measures the session request alone. |
 | SEO & Search Intelligence | Category table; AEO, GEO, brand marked Platinum | Interface only. No scan data connected. |
-| Overview | | Not started |
+| Overview | Website identity, presence, edition, services and tools summary | Implemented and verified (POPS) |
 | Learning & Development | | Not started |
-| Speech & Listening | | Not started |
+| Speech & Listening | Input device policy, acoustic profile | Implemented in the Dock; no host provides the routes yet (Spruked: Codex) |
 | Intelligence & Models | | Not started |
-| Tools & Permissions | Tool registry, owner grants, execution receipts | Not started |
+| Tools & Permissions | Tool registry, owner grants, execution receipts | Implemented and verified (POPS) |
 | Visitor Interactions | | Not started |
 | Statistics & Conversions | QA transcripts, conversation review (0.3.4) | Transcript capture not started; review blocked on 0.3.4 |
 | ORBS Marketplace | Catalog, install, permissions, update, rollback | Not started |

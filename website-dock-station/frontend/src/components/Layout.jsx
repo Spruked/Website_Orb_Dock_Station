@@ -8,7 +8,7 @@ import { useEntitlements } from '../entitlements/EntitlementsContext';
 import { TIER_NAME } from '../entitlements/pages';
 
 // Pages with a real panel in this build; must match BUILT_PANELS in App.jsx.
-const BUILT = new Set(['docking', 'seo', 'diagnostics', 'tools', 'speech']);
+const BUILT = new Set(['docking', 'overview', 'seo', 'diagnostics', 'tools', 'speech']);
 
 function EditionBadge() {
   const entitlements = useEntitlements();

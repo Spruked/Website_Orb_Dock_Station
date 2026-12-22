@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, Square, Copy, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
-import { orb, serverUrl, ApiError } from '../services/api';
+import { orb, serverUrl, ApiError, connection } from '../services/api';
+import { LEGACY_DEVELOPMENT_CONTRACT } from '../services/deployment';
 
 // ORB Diagnostic Chat — Website ORBS.
 // Follows the Desktop Dock's Admin Diagnostic Chat: it sits at the bottom of Diagnostics,
@@ -203,11 +204,11 @@ export default function DiagnosticChat({ project, context }) {
 
     {!collapsed && <>
       <div className="diagnostics-chat-context">
-        Context: {context?.label || 'none selected'}{context?.capturedAt ? `, captured ${time(context.capturedAt)}` : ''} · Website: {project?.domain || 'none'} · Runtime: Orb Weaver live Website ORB path
+        Context: {context?.label || 'none selected'}{context?.capturedAt ? `, captured ${time(context.capturedAt)}` : ''} · Website: {project?.domain || 'none'} · Runtime: the website's live ORB answer path
       </div>
-      <p className="text-xs text-warning" style={{ margin: '8px 0' }}>
-        Orb Weaver currently records these owner turns the same way it records visitor turns (as learning candidates). An owner-diagnostic mode that keeps them out of learning is on the Orb Weaver revision list.
-      </p>
+      {connection.contract() === LEGACY_DEVELOPMENT_CONTRACT && <p className="text-xs text-warning" style={{ margin: '8px 0' }}>
+        Orb Weaver's development host records these owner turns the same way it records visitor turns (as learning candidates). An owner-diagnostic mode that keeps them out of learning is on the Orb Weaver revision list.
+      </p>}
       <div className="diagnostics-chat-transcript" aria-live="polite">
         {!messages.length && <div className="text-secondary">Ask the ORB anything a visitor might ask, or ask what it knows about the website.</div>}
         {messages.map((item, index) => <div key={`${item.at}-${index}`} className={`diagnostics-chat-message diagnostics-chat-${item.role === 'orb' ? 'cali' : item.role}`}>

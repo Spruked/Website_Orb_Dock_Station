@@ -234,6 +234,8 @@ export const auth = {
 export const runtime = {
   /** Every tool the website's ORB runtime has, with separate states (orbs-runtime-capabilities/1). */
   capabilities: () => request('/api/dock/runtime/capabilities'),
+  /** Services the ORB depends on, with measured readiness (orbs-runtime-services/1). */
+  services: () => request('/api/dock/runtime/services'),
 };
 
 export const tools = {
