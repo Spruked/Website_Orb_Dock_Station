@@ -46,7 +46,7 @@ Enabled, Admitted, Verified kept separate; the Dock never issues execution permi
 | 6. Camera and microphone | Contract written (camera microphone by shared device group, default fallback, camera consent separate). Dock page built; no host implements it yet, so it shows Pending. |
 | 7. Site World, observation, pointer | POPS tools exist (`website.retrieve_knowledge`, `website.resolve_target`, `website.point`); governed admission beyond schema checks and owner switches not yet integrated. |
 | 8. Acoustic profiles | Contract written; Dock page built (selection, volume, mute, preview, restore canonical, packages). The seven canonical sounds come from the host; no host implements it yet. |
-| 9. Live diagnostics for these | Not started beyond existing Diagnostics. |
+| 9. Live diagnostics for these | Implemented: Diagnostics has Services, Tools, Devices and Sound sections reading the website's reports; verified against POPS (Services and Tools live; Devices and Sound show not connected because POPS does not provide them). |
 
 ## 1. Source baseline
 
