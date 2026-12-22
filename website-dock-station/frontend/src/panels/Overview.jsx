@@ -58,7 +58,6 @@ export default function Overview({ project }) {
         <Field label="ORB" value={contract?.orb_name || connection.profile?.orbName} />
         <Field label="Site ID" value={contract?.site_id} missing={state?.contract?.error || 'Not reported'} mono />
         <Field label="Host contract" value={contract?.contract} missing="Not reported" mono />
-        <Field label="Owner pairing" value={contract?.pairing} missing="Not reported" />
         <Field label="Deployment" value={connection.profile?.deploymentId} missing="Development connection" mono />
       </div>
       <div className="card">

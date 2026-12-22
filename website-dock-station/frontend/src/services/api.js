@@ -204,19 +204,6 @@ export async function request(path, { method = 'GET', body, auth = true, timeout
 
 // ---- Website host contract (orbs-website-host/1) and Orb Weaver development host ----
 
-export const pairing = {
-  /**
-   * First launch: prove the one-time pairing code from the deployment package and set the
-   * owner's password. The website burns the code and stores only hashes.
-   */
-  async complete(pairingCode, email, password) {
-    const result = await request('/api/dock/pairing/complete', { method: 'POST', body: { pairing_code: pairingCode, email, password }, auth: false });
-    if (!result?.token) throw new ApiError('The website did not issue a session.', { status: 500 });
-    connection.setToken(result.token);
-    return result.user || null;
-  },
-};
-
 export const auth = {
   async login(email, password) {
     const result = await request(hostPath('/api/auth/login', '/api/dock/auth/login'), { method: 'POST', body: { email, password }, auth: false });

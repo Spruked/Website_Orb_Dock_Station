@@ -25,7 +25,7 @@ Conventions:
 `GET /api/dock/contract` (public)
 ```json
 { "contract": "orbs-website-host/1", "site_id": "spruked-website", "domain": "spruked.com",
-  "orb_name": "CALI", "owner_auth": "password", "pairing": "available | completed | unavailable" }
+  "orb_name": "CALI", "owner_auth": "password" }
 ```
 The Dock refuses a host whose `site_id` differs from its deployment profile.
 
@@ -33,10 +33,14 @@ The Dock refuses a host whose `site_id` differs from its deployment profile.
 
 | Route | Body / result |
 |---|---|
-| `POST /api/dock/auth/login` | `{email, password}` → `{token, user: {email, name}}` |
+| `POST /api/dock/auth/login` | `{email, password}` → `{token, user: {email, name}}`. `email` holds the owner's email **or username**. |
 | `GET /api/dock/auth/me` | `{email, name}` |
 | `POST /api/dock/auth/logout` | `{signed_out: true}`; the server should revoke the token |
-| `POST /api/dock/pairing/complete` | `{pairing_code, email, password}` → `{token, user}`. One-time code issued by Orb Weaver at deployment; the host stores only its hash and burns it on use; the owner password is stored as a salted hash on the host. Until implemented, `pairing: "unavailable"`. |
+
+The owner has one login (email or username) and one password. Nothing else: no pairing
+code, no key to type. The owner account is created when Orb Weaver manufactures the
+website (`deployment/orbs-owner-account.json`, password saved as a salted hash) or on the
+server with a set-owner command. Visitors never sign in.
 
 ## 3. Entitlements and license
 
