@@ -1,10 +1,26 @@
 import React from 'react';
 import {
   Radio, LayoutDashboard, Brain, Volume2, Cpu, Wrench, Users,
-  BarChart3, Search, Activity, Store, ChevronRight, LogOut,
+  BarChart3, Search, Activity, Store, ChevronRight, LogOut, Lock,
 } from 'lucide-react';
 import brandLogo from '../assets/pro-prime-series-logo.png';
-import { TIER_LABEL } from '../tier';
+import { useEntitlements } from '../entitlements/EntitlementsContext';
+import { TIER_NAME } from '../entitlements/pages';
+
+// Pages with a real panel in this build; must match BUILT_PANELS in App.jsx.
+const BUILT = new Set(['docking', 'seo', 'diagnostics']);
+
+function EditionBadge() {
+  const entitlements = useEntitlements();
+  if (entitlements.status === 'reported') {
+    if (entitlements.licensedTier) {
+      return <span className="badge badge-platinum" title={`Licensed edition reported by this website${entitlements.license?.license_id ? ` · ${entitlements.license.license_id}` : ''}`}>{TIER_NAME[entitlements.licensedTier]}</span>;
+    }
+    return <span className="badge badge-warning" title={entitlements.license?.message || ''}>Unlicensed</span>;
+  }
+  if (entitlements.status === 'loading') return <span className="badge">Checking license</span>;
+  return <span className="badge" title={entitlements.error}>{TIER_NAME[entitlements.presentationTier] || 'Edition'} · not reported</span>;
+}
 
 // Website Dock Station navigation — Master Specification Rev 1.1, section 4.
 // Removed from the Desktop Dock: Camera & Sensors, Appearance & Motion, Live Test.
@@ -31,6 +47,7 @@ const STATUS_TEXT = {
 };
 
 export default function Layout({ children, activePanel, onNavigate, service, project, onSignOut }) {
+  const entitlements = useEntitlements();
   const statusColor = service.status === 'connected' ? 'var(--color-success)' : 'var(--color-warning)';
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
@@ -43,9 +60,10 @@ export default function Layout({ children, activePanel, onNavigate, service, pro
               <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Owner Control Center</div>
             </div>
           </div>
-          <div className="flex items-center justify-between gap-2" style={{ marginTop: 10 }}>
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 10, letterSpacing: '0.1em', whiteSpace: 'nowrap', color: 'var(--color-accent-light)' }}>PRO PRIME SERIES AI LLC</span>
-            <span className="badge badge-platinum">{TIER_LABEL}</span>
+          <div style={{ marginTop: 10, fontFamily: 'var(--font-display)', fontSize: 10, letterSpacing: '0.1em', whiteSpace: 'nowrap', color: 'var(--color-accent-light)' }}>PRO PRIME SERIES AI LLC</div>
+          <div className="flex items-center gap-2" style={{ marginTop: 8 }}>
+            <span className="text-xs text-muted">Edition</span>
+            <EditionBadge />
           </div>
         </div>
 
@@ -53,6 +71,7 @@ export default function Layout({ children, activePanel, onNavigate, service, pro
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activePanel === item.id;
+            const pageState = entitlements.page(item.id, { built: BUILT.has(item.id) }).state;
             return (
               <button
                 key={item.id}
@@ -70,7 +89,9 @@ export default function Layout({ children, activePanel, onNavigate, service, pro
               >
                 <Icon size={16} />
                 {item.label}
-                {active && <ChevronRight size={14} style={{ marginLeft: 'auto' }} />}
+                {pageState === 'restricted' && <Lock size={12} aria-label="Restricted" style={{ marginLeft: 'auto', opacity: 0.8 }} />}
+                {pageState === 'pending' && <span className="nav-pending" aria-label="Pending" title="Pending">·</span>}
+                {active && <ChevronRight size={14} style={{ marginLeft: pageState === 'available' ? 'auto' : 4 }} />}
               </button>
             );
           })}

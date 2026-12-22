@@ -187,6 +187,15 @@ export const auth = {
   },
 };
 
+export const entitlements = {
+  /**
+   * The website's authoritative entitlement manifest (orbs-entitlements/1): licensed
+   * tier, license state and every capability's implemented / licensed state. Hosts
+   * without the endpoint answer 404 and the station shows the tier as not reported.
+   */
+  get: () => request('/api/dock/entitlements'),
+};
+
 export const projects = {
   list: () => request(hostPath('/api/projects', '/api/dock/projects')),
   get: (projectId) => request(hostPath(`/api/projects/${encodeURIComponent(projectId)}`, `/api/dock/projects/${encodeURIComponent(projectId)}`)),

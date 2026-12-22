@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Plug, Unplug, RefreshCw, AlertTriangle, Clock } from 'lucide-react';
 import { dock, assetUrl, ApiError } from '../services/api';
-import { TIER_LABEL } from '../tier';
+import { TIER_NAME } from '../entitlements/pages';
 import Field from '../components/Field';
+import { useEntitlements } from '../entitlements/EntitlementsContext';
+import { restrictionText } from '../components/Restricted';
 
 // ORB Docking Bay — Website ORBS.
 //
@@ -62,6 +64,7 @@ function DockConfirm({ target, domain, busy, onConfirm, onCancel }) {
 
 export default function DockingBay({ project }) {
   const projectId = project?.id;
+  const entitlements = useEntitlements();
   const [station, setStation] = useState(null);
   const [stationError, setStationError] = useState('');
   const [presence, setPresence] = useState(null);
@@ -128,6 +131,18 @@ export default function DockingBay({ project }) {
   const deployed = presenceKnown && presence.state === 'deployed';
   const publication = station?.publication || {};
   const published = publication.status === 'published' && publication.version > 0;
+  // Redeploying restores the last authorized configuration. When the host reports
+  // `deployable` (a verified installed runtime or a publication), that decides; older
+  // hosts without the field fall back to requiring an Orb Weaver publication.
+  const hostReportsDeployable = typeof presence?.deployable === 'boolean';
+  const deployBasisReady = hostReportsDeployable ? presence.deployable : published;
+  const deployDecision = entitlements.capability('orb.deploy');
+  const deployLicensed = deployDecision.allowed !== false;
+  const deployBlockedReason = !deployLicensed
+    ? restrictionText(deployDecision, entitlements)
+    : !deployBasisReady
+      ? (hostReportsDeployable ? (presence.basis_detail || 'The website reports no verified configuration to deploy.') : 'Publish the ORB policy before deploying.')
+      : '';
   const crawl = station?.latest_crawl || null;
   const llm = station?.configuration?.llm || {};
   const doctrine = station?.locked_doctrine || {};
@@ -173,7 +188,7 @@ export default function DockingBay({ project }) {
         <button type="button" className="btn btn-primary" disabled={!deployed || busy} onClick={() => { setActionError(''); setConfirmTarget('docked'); }}>
           <Plug size={16} /> Dock ORB
         </button>
-        <button type="button" className="btn btn-secondary" disabled={!docked || busy || !published} title={!published ? 'Publish the ORB policy before deploying.' : undefined}
+        <button type="button" className="btn btn-secondary" disabled={!docked || busy || Boolean(deployBlockedReason)} title={deployBlockedReason || undefined}
           onClick={() => { setActionError(''); setConfirmTarget('deployed'); }}>
           <Unplug size={16} /> Deploy ORB
         </button>
@@ -181,7 +196,7 @@ export default function DockingBay({ project }) {
           <RefreshCw size={16} /> Refresh
         </button>
       </div>
-      {docked && !published && <p className="text-warning text-sm" style={{ marginTop: 12 }}>No published ORB policy: publish before deploying.</p>}
+      {docked && deployBlockedReason && <p className="text-warning text-sm" style={{ marginTop: 12 }}>Deploy unavailable: {deployBlockedReason}</p>}
       {confirmTarget && <DockConfirm target={confirmTarget} domain={domain} busy={busy}
         onCancel={() => setConfirmTarget('')} onConfirm={(reason) => changePresence(confirmTarget, reason)} />}
       {actionError && <p role="alert" className="text-danger" style={{ marginTop: 16 }}>{actionError}</p>}
@@ -200,7 +215,9 @@ export default function DockingBay({ project }) {
       <h3>Website deployment</h3>
       <div style={{ marginTop: 8 }}>
         <Field label="Website" value={domain || project.name} />
-        <Field label="Product configuration" value={`${TIER_LABEL} (selected by this station; Orb Weaver does not enforce tiers yet)`} />
+        <Field label="Licensed edition" value={entitlements.licensedTier ? TIER_NAME[entitlements.licensedTier] : ''}
+          missing={entitlements.status === 'unsupported' ? 'Not reported by this website' : entitlements.status === 'loading' ? 'Checking' : 'No valid license'} />
+        <Field label="License" value={entitlements.license ? `${entitlements.license.state}${entitlements.license.license_id ? ` · ${entitlements.license.license_id}` : ''}` : ''} missing="Not reported" mono />
         <Field label="Presence" value={presenceKnown ? presence.state : ''} missing={presenceState === 'not_available' ? 'Not provided by this server' : 'Unknown'} />
         <Field label="Presence changed" value={presenceKnown ? when(presence.changed_at) : ''} missing="Not reported" />
         <Field label="Presence reason" value={presenceKnown ? presence.reason : ''} missing="None recorded" />

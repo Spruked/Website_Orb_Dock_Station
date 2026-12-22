@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PlayCircle } from 'lucide-react';
 import { auth, dock, orb } from '../services/api';
 import DiagnosticChat from '../components/DiagnosticChat';
+import { Gate } from '../components/Restricted';
 
 // Diagnostics — Website ORBS (Master Specification Rev 1.1, section 4).
 // Same layout as the Desktop Dock: measured evidence in tabs, explicit unknowns, the
@@ -219,6 +220,8 @@ export default function Diagnostics({ project }) {
       </div>
     </section>
 
-    <DiagnosticChat project={project} context={{ label: selected.label, capturedAt: latestMeasured }} />
+    <Gate capability="diagnostics.chat" feature="ORB diagnostic chat">
+      <DiagnosticChat project={project} context={{ label: selected.label, capturedAt: latestMeasured }} />
+    </Gate>
   </div>;
 }

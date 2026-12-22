@@ -1,4 +1,8 @@
 import React from 'react';
+import { Lock } from 'lucide-react';
+import { useEntitlements } from '../entitlements/EntitlementsContext';
+import { restrictionText } from '../components/Restricted';
+import { TIER_NAME } from '../entitlements/pages';
 
 // SEO & Search Intelligence — Master Specification Rev 1.1, section 4 and section 9.
 // The Dock consumes Orb Weaver's existing scan results; it never runs a crawler of its own.
@@ -19,13 +23,27 @@ export const SEO_CATEGORIES = [
   { id: 'search_performance', name: 'Search performance', scope: 'Impressions, clicks, CTR and ranking data', sources: ['gsc'] },
   { id: 'website_health', name: 'Website health', scope: 'Broken links, redirects and accessibility findings', sources: ['scan'] },
   { id: 'content_intelligence', name: 'Content intelligence', scope: 'Knowledge gaps, freshness and content opportunities', sources: ['scan'] },
-  { id: 'aeo', name: 'AEO', scope: 'Answer Engine Optimization readiness', sources: ['scan'], required: true },
-  { id: 'geo', name: 'GEO', scope: 'Generative Engine Optimization visibility', sources: ['scan', 'external'], required: true },
-  { id: 'brand_intelligence', name: 'Brand intelligence', scope: 'Brand representation and discoverability', sources: ['scan'] },
+  { id: 'aeo', name: 'AEO', scope: 'Answer Engine Optimization readiness', sources: ['scan'], required: true, capability: 'aeo.full' },
+  { id: 'geo', name: 'GEO', scope: 'Generative Engine Optimization visibility', sources: ['scan', 'external'], required: true, capability: 'geo.full' },
+  { id: 'brand_intelligence', name: 'Brand intelligence', scope: 'Brand representation and discoverability', sources: ['scan'], capability: 'aeo.full' },
   { id: 'traffic_intelligence', name: 'Traffic intelligence', scope: 'Search, referral and other acquisition sources', sources: ['ga4'] },
 ];
 
+// Editions: Basic shows the summary, Enhanced adds detailed SEO findings (seo.detailed),
+// Platinum adds full AEO, GEO and brand intelligence (aeo.full, geo.full).
+function EditionStatus({ item, entitlements }) {
+  const decision = entitlements.capability(item.capability || 'seo.detailed');
+  if (item.capability && decision.allowed === false && decision.reason !== 'pending') {
+    return <span className="text-muted" title={restrictionText(decision, entitlements)}>
+      <Lock size={12} style={{ verticalAlign: '-1px', marginRight: 4 }} aria-hidden="true" />{TIER_NAME[decision.requiredTier]} edition
+    </span>;
+  }
+  return <span className="text-muted">Not measured</span>;
+}
+
 export default function SeoSearchIntelligence({ project }) {
+  const entitlements = useEntitlements();
+  const detailed = entitlements.capability('seo.detailed');
   return <div className="p-6">
     <h1 style={{ fontSize: 24, marginBottom: 8 }}>SEO & Search Intelligence</h1>
     <p className="text-secondary" style={{ marginBottom: 16 }}>
@@ -60,11 +78,15 @@ export default function SeoSearchIntelligence({ project }) {
             </td>
             <td style={{ padding: '10px 14px' }} className="text-secondary">{item.scope}</td>
             <td style={{ padding: '10px 14px' }} className="text-secondary">{item.sources.map((source) => SOURCE[source]).join(' · ')}</td>
-            <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }} className="text-muted">Not measured</td>
+            <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }}><EditionStatus item={item} entitlements={entitlements} /></td>
           </tr>)}
         </tbody>
       </table>
     </div>
+
+    {detailed.allowed === false && detailed.reason !== 'pending' && <p className="text-xs text-muted" style={{ marginTop: 8 }}>
+      This website shows the summary view. {restrictionText(detailed, entitlements)} Detailed findings, recommendations and history are included from Enhanced.
+    </p>}
 
     <div className="card" style={{ marginTop: 16 }}>
       <h3 style={{ marginBottom: 8 }}>Reporting rules</h3>

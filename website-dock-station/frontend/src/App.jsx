@@ -5,6 +5,8 @@ import PendingPage from './components/PendingPage';
 import DockingBay from './panels/DockingBay';
 import SeoSearchIntelligence from './panels/SeoSearchIntelligence';
 import Diagnostics from './panels/Diagnostics';
+import { EntitlementsProvider, useEntitlements } from './entitlements/EntitlementsContext';
+import { RestrictedPage } from './components/Restricted';
 import brandLogo from './assets/pro-prime-series-logo.png';
 
 // Specified scope for pages not built yet — Master Specification Rev 1.1, section 4.
@@ -118,8 +120,30 @@ function ProjectPicker({ list, onPick }) {
   </div>;
 }
 
+// Pages with a real panel in this build. Every other page is Pending in every edition.
+const BUILT_PANELS = {
+  docking: (project) => <DockingBay project={project} />,
+  seo: (project) => <SeoSearchIntelligence project={project} />,
+  diagnostics: (project) => <Diagnostics project={project} />,
+};
+
+function PageContent({ activePanel, project }) {
+  const entitlements = useEntitlements();
+  const build = BUILT_PANELS[activePanel];
+  const { state, decision } = entitlements.page(activePanel, { built: Boolean(build) });
+  if (state === 'restricted') return <RestrictedPage pageId={activePanel} decision={decision} />;
+  if (state === 'available' && build) return build(project);
+  return <PendingPage pageId={activePanel} {...PENDING[activePanel]} />;
+}
+
 export default function App() {
   const [signedIn, setSignedIn] = useState(Boolean(connection.token()));
+  return <EntitlementsProvider signedIn={signedIn}>
+    <Station signedIn={signedIn} setSignedIn={setSignedIn} />
+  </EntitlementsProvider>;
+}
+
+function Station({ signedIn, setSignedIn }) {
   const [service, setService] = useState({ status: 'offline', detail: '' });
   const [activePanel, setActivePanel] = useState('docking');
   const [projectList, setProjectList] = useState(null);
@@ -177,14 +201,8 @@ export default function App() {
     </div>;
   } else if (!project) {
     content = <ProjectPicker list={projectList} onPick={(id) => { connection.setProjectId(id); setProjectId(id); }} />;
-  } else if (activePanel === 'docking') {
-    content = <DockingBay project={project} />;
-  } else if (activePanel === 'seo') {
-    content = <SeoSearchIntelligence project={project} />;
-  } else if (activePanel === 'diagnostics') {
-    content = <Diagnostics project={project} />;
   } else {
-    content = <PendingPage {...PENDING[activePanel]} />;
+    content = <PageContent activePanel={activePanel} project={project} />;
   }
 
   return <Layout activePanel={activePanel} onNavigate={setActivePanel} service={service} project={project} onSignOut={signOut}>

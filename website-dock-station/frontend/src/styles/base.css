@@ -423,3 +423,12 @@ h1 { letter-spacing: 0.02em; }
 .btn-primary { box-shadow: var(--glow-accent); }
 .badge-platinum { color: var(--color-gold); border: 1px solid var(--color-gold); background: transparent; }
 .docking-bay { box-shadow: inset 0 -30px 60px -40px var(--color-accent-light); }
+
+/* Editions (Tier Specification Rev 0.2) */
+.badge-warning { color: var(--color-warning); border: 1px solid var(--color-warning); background: transparent; }
+.restricted-card { border-color: var(--color-gold); }
+.tier-compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tier-column { margin-bottom: 0; }
+.tier-current { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent) inset; }
+.nav-pending { margin-left: auto; color: var(--color-text-muted); font-size: 18px; line-height: 1; }
+@media (max-width: 900px) { .tier-compare { grid-template-columns: 1fr; } }
